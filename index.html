@@ -1,403 +1,761 @@
-<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01//EN" "http://www.w3.org/TR/html4/strict.dtd">
-<html>
+<!DOCTYPE html>
+<html lang="pl">
 <head>
-  <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
-  <meta http-equiv="Content-Style-Type" content="text/css">
-  <title></title>
-  <meta name="Generator" content="Cocoa HTML Writer">
-  <meta name="CocoaVersion" content="2575.7">
-  <style type="text/css">
-    p.p1 {margin: 0.0px 0.0px 0.0px 0.0px; font: 12.0px Helvetica; -webkit-text-stroke: #000000}
-    p.p2 {margin: 0.0px 0.0px 0.0px 0.0px; font: 12.0px Helvetica; -webkit-text-stroke: #000000; min-height: 14.0px}
-    span.s1 {font-kerning: none}
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#ffffff" />
+  <title>KLONN — Czas pracy i Raporty</title>
+  <script src="https://unpkg.com/html5-qrcode"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --text: #1e293b;
+      --muted: #64748b;
+      --primary: #16a34a;
+      --primary-bg: #dcfce7;
+      --blue: #2563eb;
+      --blue-bg: #dbeafe;
+      --err: #dc2626;
+      --err-bg: #fee2e2;
+      --warn: #d97706;
+      --warn-bg: #fef3c7;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); font-size: 14px; }
+
+    /* TOPBAR */
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0 20px;
+      height: 58px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.15rem; letter-spacing: 0.05em; }
+    .brand-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--primary); }
+    .nav-tabs { display: flex; gap: 6px; }
+    .nav-btn {
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .nav-btn:hover { background: var(--bg); color: var(--text); }
+    .nav-btn.active { background: var(--blue-bg); color: var(--blue); border-color: #bfdbfe; }
+
+    /* CONTAINERS */
+    .hidden { display: none !important; }
+    .container-qr { max-width: 520px; margin: 28px auto; padding: 0 16px; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 18px; margin-bottom: 16px; }
+
+    /* QR */
+    #reader { width: 100%; border-radius: 10px; overflow: hidden; }
+    .status-msg { text-align: center; margin-top: 14px; font-weight: 600; min-height: 24px; padding: 10px; border-radius: 8px; }
+    .status-ok { background: var(--primary-bg); color: #166534; }
+    .status-err { background: var(--err-bg); color: #991b1b; }
+
+    /* LOGIN */
+    .login-box { max-width: 380px; margin: 48px auto; }
+    label { display: block; font-size: 0.82rem; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
+    input, select, textarea {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.92rem;
+      color: var(--text);
+      background: var(--surface);
+      margin-bottom: 12px;
+    }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--blue); }
+
+    /* BUTTONS */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-weight: 600;
+      font-size: 0.86rem;
+      cursor: pointer;
+    }
+    .btn:hover { background: var(--bg); }
+    .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .btn-primary:hover { background: #15803d; }
+    .btn-blue { background: var(--blue); color: #fff; border-color: var(--blue); }
+    .btn-blue:hover { background: #1d4ed8; }
+    .btn-sm { padding: 5px 10px; font-size: 0.8rem; }
+
+    /* REPORT LAYOUT (inEwi style) */
+    .report-shell { display: grid; grid-template-columns: 260px 1fr; min-height: calc(100vh - 58px); }
+    .sidebar {
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      padding: 16px;
+      overflow-y: auto;
+    }
+    .sidebar-section { margin-bottom: 18px; }
+    .sidebar-title { font-size: 0.78rem; font-weight: 700; text-transform: uppercase; color: var(--muted); letter-spacing: 0.04em; margin-bottom: 8px; }
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 0;
+      font-size: 0.86rem;
+      cursor: pointer;
+    }
+    .toggle-row input { width: auto; margin: 0; }
+    .filter-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      width: 100%;
+      padding: 7px 10px;
+      border: none;
+      background: transparent;
+      border-radius: 7px;
+      text-align: left;
+      font-size: 0.86rem;
+      color: var(--text);
+      cursor: pointer;
+      margin-bottom: 2px;
+    }
+    .filter-pill:hover { background: var(--bg); }
+    .filter-pill.active { background: var(--blue-bg); color: var(--blue); font-weight: 600; }
+    .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+
+    /* MAIN AREA */
+    .main-area { padding: 18px 22px; overflow-x: auto; }
+    .main-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .title-group { display: flex; align-items: center; gap: 10px; }
+    .title-group h2 { margin: 0; font-size: 1.25rem; }
+    .month-badge {
+      padding: 4px 10px;
+      border-radius: 8px;
+      background: var(--blue-bg);
+      color: var(--blue);
+      font-weight: 700;
+      border: 1px solid #bfdbfe;
+      width: auto;
+      margin: 0;
+    }
+    .actions-bar { display: flex; flex-wrap: wrap; gap: 8px; }
+
+    /* TABLE */
+    .table-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; margin-bottom: 16px; }
+    .table-scroll { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; min-width: 720px; }
+    th, td { border-bottom: 1px solid var(--border); border-right: 1px solid #f1f5f9; padding: 10px 12px; text-align: left; vertical-align: middle; }
+    th:last-child, td:last-child { border-right: none; }
+    thead tr.group-row th {
+      background: #f8fafc;
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      padding: 6px 12px;
+    }
+    thead tr.col-row th {
+      background: #f8fafc;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+    th.col-ok { background: var(--primary) !important; color: #fff !important; }
+    tr.row-error td { background: #fff1f2; }
+    .sticky-col { position: sticky; left: 0; background: var(--surface); z-index: 5; min-width: 220px; box-shadow: 1px 0 0 var(--border); }
+    tr.row-error .sticky-col { background: #fff1f2; }
+
+    .emp-cell { display: flex; align-items: center; gap: 10px; }
+    .avatar {
+      width: 32px; height: 32px; border-radius: 8px;
+      background: #e0e7ff; color: #3730a3;
+      font-weight: 700; font-size: 0.78rem;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .emp-name { font-weight: 600; font-size: 0.9rem; }
+    .emp-meta { display: flex; gap: 4px; margin-top: 2px; flex-wrap: wrap; }
+    .tag {
+      font-size: 0.68rem; padding: 1px 6px; border-radius: 4px;
+      background: #f1f5f9; color: var(--muted); border: 1px solid var(--border);
+    }
+    .tag-err { background: var(--err-bg); color: var(--err); border-color: #fecaca; font-weight: 700; }
+    .cell-ok { background: #f0fdf4; color: #166534; font-weight: 600; }
+
+    /* DRAWER (edycja wsteczna bez prompt()) */
+    .drawer-backdrop {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.35);
+      z-index: 50; display: flex; justify-content: flex-end;
+    }
+    .drawer {
+      width: 100%; max-width: 440px; background: var(--surface); height: 100%;
+      padding: 20px; overflow-y: auto; box-shadow: -8px 0 24px rgba(15, 23, 42, 0.12);
+    }
+    .drawer-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 12px; margin-bottom: 14px; }
+    .log-item { border: 1px solid var(--border); border-radius: 10px; padding: 10px; margin-bottom: 10px; background: #f8fafc; }
+    .log-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+    /* FLOATING MESSAGES BUTTON */
+    .fab-msg {
+      position: fixed; right: 20px; bottom: 20px; z-index: 25;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.14);
+      padding: 10px 16px; border-radius: 999px;
+    }
+
+    @media (max-width: 860px) {
+      .report-shell { grid-template-columns: 1fr; }
+      .sidebar { border-right: none; border-bottom: 1px solid var(--border); }
+    }
+    @media print {
+      .topbar, .sidebar, .actions-bar, .fab-msg, .drawer-backdrop { display: none !important; }
+      .report-shell { grid-template-columns: 1fr; }
+      .main-area { padding: 0; }
+    }
   </style>
 </head>
 <body>
-<p class="p1"><span class="s1">&lt;!DOCTYPE html&gt;</span></p>
-<p class="p1"><span class="s1">&lt;html lang="pl"&gt;</span></p>
-<p class="p1"><span class="s1">&lt;head&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>&lt;meta charset="UTF-8" /&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>&lt;meta name="viewport" content="width=device-width, initial-scale=1.0" /&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>&lt;meta name="theme-color" content="#0f172a" /&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>&lt;title&gt;KLONN&lt;/title&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>&lt;script src="https://unpkg.com/html5-qrcode"&gt;&lt;/script&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>&lt;script src="https://cdn.jsdelivr.net/npm/chart.js"&gt;&lt;/script&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>&lt;style&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>* { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>body { margin: 0; padding: 14px; background: #0f172a; color: #f8fafc; max-width: 900px; margin-inline: auto; }</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>h1 { margin: 0; font-size: 1.4rem; letter-spacing: 0.06em; }</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>.tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>.tab-btn { padding: 12px; border: 1px solid #334155; background: #1e293b; color: #cbd5e1; border-radius: 10px; font-weight: 700; cursor: pointer; }</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>.tab-btn.active { background: #f8fafc; color: #0f172a; border-color: #f8fafc; }</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>.card { background: #1e293b; border: 1px solid #334155; border-radius: 14px; padding: 14px; margin-bottom: 14px; }</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>label { display: block; font-size: 0.85rem; color: #94a3b8; margin-bottom: 4px; }</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>input, select { width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid #475569; background: #0f172a; color: #fff; margin-bottom: 10px; }</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>button { padding: 10px 14px; border-radius: 8px; border: none; font-weight: 700; cursor: pointer; }</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>.btn-primary { background: #10b981; color: #052e16; width: 100%; }</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>.btn-sec { background: #334155; color: #f8fafc; }</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>.btn-warn { background: #f59e0b; color: #111827; padding: 6px 10px; font-size: 0.85rem; }</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>.status { margin-top: 10px; text-align: center; font-weight: 600; min-height: 22px; }</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>.ok { color: #34d399; }</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>.err { color: #f87171; }</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>.grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>th, td { border-bottom: 1px solid #334155; padding: 8px 6px; text-align: left; }</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>.table-wrap { overflow-x: auto; }</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>.badge-warn { color: #fbbf24; font-weight: 700; }</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>.hidden { display: none; }</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>&lt;/style&gt;</span></p>
-<p class="p1"><span class="s1">&lt;/head&gt;</span></p>
-<p class="p1"><span class="s1">&lt;body&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>&lt;header&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>&lt;h1&gt;KLONN&lt;/h1&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>&lt;span style="color:#94a3b8;font-size:0.85rem;"&gt;RCP • Raport • Korekty&lt;/span&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>&lt;/header&gt;</span></p>
-<p class="p2"><span class="s1"></span><br></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>&lt;div class="tabs"&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>&lt;button id="tab-qr-btn" class="tab-btn active" onclick="switchTab('qr')"&gt;Skaner QR&lt;/button&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>&lt;button id="tab-admin-btn" class="tab-btn" onclick="switchTab('admin')"&gt;Admin&lt;/button&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>&lt;/div&gt;</span></p>
-<p class="p2"><span class="s1"></span><br></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>&lt;!-- ZAKŁADKA 1: SKANER QR --&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>&lt;section id="tab-qr" class="card"&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>&lt;div id="reader" style="width:100%;"&gt;&lt;/div&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>&lt;div id="qr-status" class="status"&gt;Skieruj kamerę na kod QR pracownika&lt;/div&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>&lt;/section&gt;</span></p>
-<p class="p2"><span class="s1"></span><br></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>&lt;!-- ZAKŁADKA 2: ADMIN --&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>&lt;section id="tab-admin" class="hidden"&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>&lt;div id="login-card" class="card"&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>&lt;h2 style="margin-top:0;font-size:1.1rem;"&gt;Logowanie administratora&lt;/h2&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>&lt;label for="adm-login"&gt;Login&lt;/label&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>&lt;input id="adm-login" autocomplete="username" /&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>&lt;label for="adm-pass"&gt;Hasło&lt;/label&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>&lt;input id="adm-pass" type="password" autocomplete="current-password" /&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>&lt;button class="btn-primary" onclick="loginAdmin()"&gt;Zaloguj&lt;/button&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>&lt;div id="login-status" class="status"&gt;&lt;/div&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</span></p>
-<p class="p2"><span class="s1"></span><br></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>&lt;div id="admin-panel" class="hidden"&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>&lt;div class="card"&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>&lt;div class="grid-2"&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">          </span>&lt;div&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>&lt;label for="month-picker"&gt;Miesiąc&lt;/label&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>&lt;input id="month-picker" type="month" /&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">          </span>&lt;/div&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">          </span>&lt;div style="display:flex;align-items:flex-end;gap:8px;margin-bottom:10px;"&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>&lt;button class="btn-sec" style="flex:1;" onclick="loadAdminMonth()"&gt;Odśwież&lt;/button&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>&lt;button class="btn-sec" style="flex:1;" onclick="exportCSV()"&gt;Eksport CSV&lt;/button&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">          </span>&lt;/div&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>&lt;canvas id="hoursChart" height="140"&gt;&lt;/canvas&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</span></p>
-<p class="p2"><span class="s1"></span><br></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>&lt;div class="card"&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>&lt;h3 style="margin-top:0;"&gt;Podsumowanie godzin&lt;/h3&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>&lt;div class="table-wrap"&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">          </span>&lt;table&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>&lt;thead&gt;&lt;tr&gt;&lt;th&gt;Pracownik&lt;/th&gt;&lt;th&gt;Stanowisko&lt;/th&gt;&lt;th&gt;Godziny&lt;/th&gt;&lt;th&gt;Uwagi&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>&lt;tbody id="summary-body"&gt;&lt;/tbody&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">          </span>&lt;/table&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</span></p>
-<p class="p2"><span class="s1"></span><br></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>&lt;div class="card"&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>&lt;h3 style="margin-top:0;"&gt;+ Dodaj wpis wsteczny&lt;/h3&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>&lt;div class="grid-4"&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">          </span>&lt;select id="add-emp"&gt;&lt;/select&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">          </span>&lt;select id="add-typ"&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>&lt;option value="WEJSCIE"&gt;WEJSCIE&lt;/option&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>&lt;option value="WYJSCIE"&gt;WYJSCIE&lt;/option&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">          </span>&lt;/select&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">          </span>&lt;input id="add-date" type="date" /&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">          </span>&lt;input id="add-time" type="time" /&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>&lt;input id="add-note" placeholder="Powód korekty (np. brak skanu po serwisie)" /&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>&lt;button class="btn-primary" onclick="addRetroLog()"&gt;Zapisz wpis wsteczny&lt;/button&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</span></p>
-<p class="p2"><span class="s1"></span><br></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>&lt;div class="card"&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>&lt;h3 style="margin-top:0;"&gt;Szczegółowe logi (edycja wsteczna)&lt;/h3&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>&lt;div class="table-wrap"&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">          </span>&lt;table&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>&lt;thead&gt;&lt;tr&gt;&lt;th&gt;Data&lt;/th&gt;&lt;th&gt;Godz.&lt;/th&gt;&lt;th&gt;Pracownik&lt;/th&gt;&lt;th&gt;Typ&lt;/th&gt;&lt;th&gt;Uwagi&lt;/th&gt;&lt;th&gt;Akcja&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>&lt;tbody id="logs-body"&gt;&lt;/tbody&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">          </span>&lt;/table&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>&lt;/section&gt;</span></p>
-<p class="p2"><span class="s1"></span><br></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>&lt;script&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>const API_URL = 'https://script.google.com/macros/s/AKfycbz47x98NKQmJ5TyZkLM-oGXILUxtb30V_0WoEibx5gCzpR2V5nBlbsqjr_YMy_Vz3Ir3Q/exec';</span></p>
-<p class="p2"><span class="s1"></span><br></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>let scanner = null;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>let qrLocked = false;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>let adminCreds = { login: '', haslo: '' };</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>let employees = [];</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>let logs = [];</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>let summaryRows = [];</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>let chartInstance = null;</span></p>
-<p class="p2"><span class="s1"></span><br></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>document.getElementById('month-picker').value = new Date().toISOString().slice(0, 7);</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>document.getElementById('add-date').value = new Date().toISOString().slice(0, 10);</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>document.getElementById('add-time').value = '12:00';</span></p>
-<p class="p2"><span class="s1"></span><br></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>function switchTab(tab) {</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>const isQr = tab === 'qr';</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>document.getElementById('tab-qr').classList.toggle('hidden', !isQr);</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>document.getElementById('tab-admin').classList.toggle('hidden', isQr);</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>document.getElementById('tab-qr-btn').classList.toggle('active', isQr);</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>document.getElementById('tab-admin-btn').classList.toggle('active', !isQr);</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>if (isQr) startScanner();</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>else stopScanner();</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>}</span></p>
-<p class="p2"><span class="s1"></span><br></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>async function startScanner() {</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>if (scanner) return;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>try {</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>scanner = new Html5Qrcode('reader');</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>await scanner.start(</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">          </span>{ facingMode: 'environment' },</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">          </span>{ fps: 10, qrbox: { width: 230, height: 230 } },</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">          </span>onScanSuccess</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>);</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>} catch (e) {</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>setQrStatus('Brak dostępu do kamery (sprawdź HTTPS i uprawnienia)', true);</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>}</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>}</span></p>
-<p class="p2"><span class="s1"></span><br></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>async function stopScanner() {</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>if (!scanner) return;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>try { await scanner.stop(); await scanner.clear(); } catch {}</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>scanner = null;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>}</span></p>
-<p class="p2"><span class="s1"></span><br></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>async function onScanSuccess(decodedText) {</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>if (qrLocked) return;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>qrLocked = true;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>setQrStatus('Weryfikuję kod QR...', false);</span></p>
-<p class="p2"><span class="s1"></span><br></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>try {</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>const res = await fetch(API_URL, {</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">          </span>method: 'POST',</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">          </span>body: JSON.stringify({ action: 'scan', token: decodedText.trim() })</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>});</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>const data = await res.json();</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>if (data.ok) {</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">          </span>const label = data.typ === 'WEJSCIE' ? 'START ZMIANY' : 'KONIEC ZMIANY';</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">          </span>setQrStatus(`${data.imie} — ${label} (${data.timestamp.slice(11, 16)})`, false);</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>} else {</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">          </span>setQrStatus(data.error || 'Błąd skanu', true);</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>}</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>} catch {</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>setQrStatus('Błąd połączenia z API', true);</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>}</span></p>
-<p class="p2"><span class="s1"></span><br></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>setTimeout(() =&gt; {</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>qrLocked = false;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>setQrStatus('Gotowe do kolejnego skanu', false);</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>}, 3000);</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>}</span></p>
-<p class="p2"><span class="s1"></span><br></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>function setQrStatus(msg, isErr) {</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>const el = document.getElementById('qr-status');</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>el.textContent = msg;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>el.className = 'status ' + (isErr ? 'err' : 'ok');</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>}</span></p>
-<p class="p2"><span class="s1"></span><br></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>async function loginAdmin() {</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>adminCreds.login = document.getElementById('adm-login').value.trim();</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>adminCreds.haslo = document.getElementById('adm-pass').value;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>const statusEl = document.getElementById('login-status');</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>statusEl.textContent = 'Logowanie...';</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>statusEl.className = 'status';</span></p>
-<p class="p2"><span class="s1"></span><br></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>const ok = await loadAdminMonth();</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>if (ok) {</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>document.getElementById('login-card').classList.add('hidden');</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>document.getElementById('admin-panel').classList.remove('hidden');</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>} else {</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>statusEl.textContent = 'Błędny login lub hasło';</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>statusEl.className = 'status err';</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>}</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>}</span></p>
-<p class="p2"><span class="s1"></span><br></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>async function loadAdminMonth() {</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>const month = document.getElementById('month-picker').value;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>try {</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>const res = await fetch(API_URL, {</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">          </span>method: 'POST',</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">          </span>body: JSON.stringify({ action: 'admin_month', login: adminCreds.login, haslo: adminCreds.haslo, month })</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>});</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>const data = await res.json();</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>if (!data.ok) return false;</span></p>
-<p class="p2"><span class="s1"></span><br></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>employees = data.employees || [];</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>logs = data.logs || [];</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>renderEmployeeSelect();</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>computeSummary();</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>renderChart();</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>renderLogsTable();</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>return true;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>} catch {</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>return false;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>}</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>}</span></p>
-<p class="p2"><span class="s1"></span><br></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>function renderEmployeeSelect() {</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>const sel = document.getElementById('add-emp');</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>sel.innerHTML = employees.map(e =&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>`&lt;option value="${e.id}" data-imie="${e.imie}" data-stan="${e.stanowisko}"&gt;${e.imie} (${e.stanowisko})&lt;/option&gt;`</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>).join('');</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>}</span></p>
-<p class="p2"><span class="s1"></span><br></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>function computeSummary() {</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>const sorted = [...logs].sort((a, b) =&gt; a.timestamp.localeCompare(b.timestamp));</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>const openShifts = {};</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>const totals = {};</span></p>
-<p class="p2"><span class="s1"></span><br></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>employees.forEach(e =&gt; {</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>totals[e.id] = { imie: e.imie, stanowisko: e.stanowisko, minutes: 0, brakWyjscia: 0 };</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>});</span></p>
-<p class="p2"><span class="s1"></span><br></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>sorted.forEach(l =&gt; {</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>if (!totals[l.id]) totals[l.id] = { imie: l.imie, stanowisko: l.stanowisko, minutes: 0, brakWyjscia: 0 };</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>const ts = new Date(l.timestamp.replace(' ', 'T')).getTime();</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>if (l.typ === 'WEJSCIE') openShifts[l.id] = ts;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>else if (l.typ === 'WYJSCIE' &amp;&amp; openShifts[l.id]) {</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">          </span>totals[l.id].minutes += Math.max(0, (ts - openShifts[l.id]) / 60000);</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">          </span>delete openShifts[l.id];</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>}</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>});</span></p>
-<p class="p2"><span class="s1"></span><br></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>Object.keys(openShifts).forEach(id =&gt; {</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>if (totals[id]) totals[id].brakWyjscia += 1;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>});</span></p>
-<p class="p2"><span class="s1"></span><br></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>summaryRows = Object.values(totals).map(t =&gt; ({</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>imie: t.imie,</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>stanowisko: t.stanowisko,</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>godzinyNum: Number((t.minutes / 60).toFixed(2)),</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>godziny: (t.minutes / 60).toFixed(2),</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>uwagi: t.brakWyjscia ? 'Brak wyjścia' : ''</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>}));</span></p>
-<p class="p2"><span class="s1"></span><br></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>document.getElementById('summary-body').innerHTML = summaryRows.map(r =&gt; `</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>&lt;tr&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">          </span>&lt;td&gt;${r.imie}&lt;/td&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">          </span>&lt;td&gt;${r.stanowisko}&lt;/td&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">          </span>&lt;td&gt;${r.godziny}&lt;/td&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">          </span>&lt;td class="${r.uwagi ? 'badge-warn' : ''}"&gt;${r.uwagi}&lt;/td&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>&lt;/tr&gt;`).join('');</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>}</span></p>
-<p class="p2"><span class="s1"></span><br></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>function renderChart() {</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>const ctx = document.getElementById('hoursChart');</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>if (chartInstance) chartInstance.destroy();</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>chartInstance = new Chart(ctx, {</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>type: 'bar',</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>data: {</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">          </span>labels: summaryRows.map(r =&gt; r.imie),</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">          </span>datasets: [{</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>label: 'Suma godzin w miesiącu',</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>data: summaryRows.map(r =&gt; r.godzinyNum),</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>backgroundColor: '#38bdf8'</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">          </span>}]</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>},</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>options: {</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">          </span>responsive: true,</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">          </span>plugins: { legend: { labels: { color: '#e2e8f0' } } },</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">          </span>scales: {</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>x: { ticks: { color: '#cbd5e1' } },</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>y: { ticks: { color: '#cbd5e1' }, beginAtZero: true }</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">          </span>}</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>}</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>});</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>}</span></p>
-<p class="p2"><span class="s1"></span><br></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>function renderLogsTable() {</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>const tbody = document.getElementById('logs-body');</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>tbody.innerHTML = logs.slice().reverse().map(l =&gt; {</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>const timeShort = (l.timestamp.split(' ')[1] || '00:00:00').slice(0, 5);</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>return `</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">          </span>&lt;tr&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>&lt;td&gt;${l.data}&lt;/td&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>&lt;td&gt;${timeShort}&lt;/td&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>&lt;td&gt;${l.imie}&lt;/td&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>&lt;td&gt;${l.typ}&lt;/td&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>&lt;td&gt;${l.uwagi}&lt;/td&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>&lt;td&gt;&lt;button class="btn-warn" onclick="editLog(${l.row}, '${l.typ}', '${l.data}', '${timeShort}', '${(l.uwagi || '').replace(/'/g, '')}')"&gt;Edytuj&lt;/button&gt;&lt;/td&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">          </span>&lt;/tr&gt;`;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>}).join('');</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>}</span></p>
-<p class="p2"><span class="s1"></span><br></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>async function addRetroLog() {</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>const sel = document.getElementById('add-emp');</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>const opt = sel.options[sel.selectedIndex];</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>const payload = {</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>action: 'admin_add',</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>login: adminCreds.login,</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>haslo: adminCreds.haslo,</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>id: opt.value,</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>imie: opt.dataset.imie,</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>stanowisko: opt.dataset.stan,</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>typ: document.getElementById('add-typ').value,</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>data: document.getElementById('add-date').value,</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>godzina: document.getElementById('add-time').value,</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>uwagi: document.getElementById('add-note').value.trim() || 'Korekta admina'</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>};</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>const res = await fetch(API_URL, { method: 'POST', body: JSON.stringify(payload) });</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>const data = await res.json();</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>if (data.ok) {</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>document.getElementById('add-note').value = '';</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>await loadAdminMonth();</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>} else alert(data.error || 'Błąd zapisu');</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>}</span></p>
-<p class="p2"><span class="s1"></span><br></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>async function editLog(row, typOld, dateOld, timeOld, noteOld) {</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>const typ = prompt('Typ (WEJSCIE / WYJSCIE):', typOld);</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>if (!typ) return;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>const dataStr = prompt('Data (RRRR-MM-DD):', dateOld);</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>if (!dataStr) return;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>const godzina = prompt('Godzina (GG:MM):', timeOld);</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>if (!godzina) return;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>const uwagi = prompt('Uwagi:', noteOld) ?? noteOld;</span></p>
-<p class="p2"><span class="s1"></span><br></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>const res = await fetch(API_URL, {</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>method: 'POST',</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>body: JSON.stringify({</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">          </span>action: 'admin_update',</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">          </span>login: adminCreds.login,</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">          </span>haslo: adminCreds.haslo,</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">          </span>row,</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">          </span>typ: typ.trim().toUpperCase(),</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">          </span>data: dataStr.trim(),</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">          </span>godzina: godzina.trim(),</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">          </span>uwagi</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>})</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>});</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>const out = await res.json();</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>if (out.ok) await loadAdminMonth();</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>else alert(out.error || 'Błąd edycji');</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>}</span></p>
-<p class="p2"><span class="s1"></span><br></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>function exportCSV() {</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>const month = document.getElementById('month-picker').value;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>const header = 'Pracownik;Stanowisko;Godziny;Uwagi\n';</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>const body = summaryRows.map(r =&gt; `${r.imie};${r.stanowisko};${r.godziny.replace('.', ',')};${r.uwagi}`).join('\n');</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>const blob = new Blob(['\uFEFF' + header + body], { type: 'text/csv;charset=utf-8;' });</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>const a = document.createElement('a');</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>a.href = URL.createObjectURL(blob);</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>a.download = `KLONN_raport_${month}.csv`;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>a.click();</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>}</span></p>
-<p class="p2"><span class="s1"></span><br></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>startScanner();</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>&lt;/script&gt;</span></p>
-<p class="p1"><span class="s1">&lt;/body&gt;</span></p>
-<p class="p1"><span class="s1">&lt;/html&gt;</span></p>
+
+  <header class="topbar">
+    <div class="brand"><span class="brand-dot"></span> KLONN</div>
+    <nav class="nav-tabs">
+      <button id="nav-qr" class="nav-btn active" onclick="switchView('qr')">Skaner QR</button>
+      <button id="nav-admin" class="nav-btn" onclick="switchView('admin')">Raporty / Admin</button>
+    </nav>
+  </header>
+
+  <!-- WIDOK 1: SKANER QR -->
+  <section id="view-qr" class="container-qr">
+    <div class="card">
+      <h2 style="margin:0 0 12px;font-size:1.1rem;text-align:center;">Rejestracja czasu pracy (QR)</h2>
+      <div id="reader"></div>
+      <div id="qr-status" class="status-msg">Skieruj kamerę na kod QR pracownika</div>
+    </div>
+  </section>
+
+  <!-- WIDOK 2: ADMIN / RAPORTY -->
+  <section id="view-admin" class="hidden">
+    <!-- LOGOWANIE -->
+    <div id="admin-login" class="login-box card">
+      <h2 style="margin:0 0 14px;font-size:1.15rem;">Logowanie administratora</h2>
+      <label for="adm-login">Login</label>
+      <input id="adm-login" autocomplete="username" placeholder="np. szef" />
+      <label for="adm-pass">Hasło</label>
+      <input id="adm-pass" type="password" autocomplete="current-password" placeholder="••••••" />
+      <button class="btn btn-primary" style="width:100%;" onclick="loginAdmin()">Zaloguj do raportów</button>
+      <div id="login-msg" class="status-msg hidden"></div>
+    </div>
+
+    <!-- KOKPIT RAPORTOWY -->
+    <div id="admin-cockpit" class="report-shell hidden">
+      <aside class="sidebar">
+        <div class="sidebar-section">
+          <label for="search-emp">Szukaj pracownika</label>
+          <input id="search-emp" placeholder="Imię lub stanowisko..." oninput="renderAll()" />
+        </div>
+
+        <div class="sidebar-section">
+          <div class="sidebar-title">Widok</div>
+          <label class="toggle-row">
+            <span>Ukryj bez danych</span>
+            <input id="flt-hide-empty" type="checkbox" onchange="renderAll()" />
+          </label>
+          <label class="toggle-row">
+            <span>Tylko błędy (brak wyjścia)</span>
+            <input id="flt-only-err" type="checkbox" onchange="renderAll()" />
+          </label>
+        </div>
+
+        <div class="sidebar-section">
+          <div class="sidebar-title">Sekcja / Stanowisko</div>
+          <button class="filter-pill active" data-sec="ALL" onclick="setSectionFilter('ALL', this)">
+            <span class="dot" style="background:#3b82f6"></span> Wszyscy
+          </button>
+          <button class="filter-pill" data-sec="kuchnia" onclick="setSectionFilter('kuchnia', this)">
+            <span class="dot" style="background:#16a34a"></span> Kuchnia
+          </button>
+          <button class="filter-pill" data-sec="sala" onclick="setSectionFilter('sala', this)">
+            <span class="dot" style="background:#8b5cf6"></span> Sala
+          </button>
+          <button class="filter-pill" data-sec="zmywak" onclick="setSectionFilter('zmywak', this)">
+            <span class="dot" style="background:#f59e0b"></span> Zmywak
+          </button>
+        </div>
+
+        <div class="sidebar-section">
+          <button class="btn" style="width:100%;" onclick="logoutAdmin()">Wyloguj</button>
+        </div>
+      </aside>
+
+      <main class="main-area">
+        <div class="main-header">
+          <div class="title-group">
+            <h2>Raporty</h2>
+            <input id="month-picker" class="month-badge" type="month" onchange="loadAdminMonth()" />
+          </div>
+          <div class="actions-bar">
+            <button class="btn btn-primary" onclick="openAddDrawer()">+ Dodaj wpis wsteczny</button>
+            <button class="btn" onclick="loadAdminMonth()">Odśwież</button>
+            <button class="btn" onclick="exportCSV()">Pobierz CSV</button>
+            <button class="btn" onclick="window.print()">Drukuj</button>
+          </div>
+        </div>
+
+        <!-- TABELA RAPORTOWA -->
+        <div class="table-card">
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr class="group-row">
+                  <th class="sticky-col"></th>
+                  <th>Statusy dni</th>
+                  <th>Sumy czasów</th>
+                  <th>Kontrola</th>
+                  <th>Akcje</th>
+                </tr>
+                <tr class="col-row">
+                  <th class="sticky-col">Imię i nazwisko, rola i tagi</th>
+                  <th class="col-ok">Obecność</th>
+                  <th>Czas pracy</th>
+                  <th>Ostrzeżenia</th>
+                  <th>Korekty</th>
+                </tr>
+              </thead>
+              <tbody id="report-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- WYKRES MIESIĘCZNY -->
+        <div class="card">
+          <h3 style="margin:0 0 12px;font-size:1rem;">Wykres godzin w miesiącu</h3>
+          <canvas id="hoursChart" height="110"></canvas>
+        </div>
+      </main>
+    </div>
+  </section>
+
+  <!-- PANEL BOCZNY: EDYCJA WSTECZNA / DODAWANIE WPISU -->
+  <div id="drawer-backdrop" class="drawer-backdrop hidden" onclick="if(event.target===this) closeDrawer()">
+    <div class="drawer">
+      <div class="drawer-header">
+        <h3 id="drawer-title" style="margin:0;font-size:1.05rem;">Edycja godzin</h3>
+        <button class="btn btn-sm" onclick="closeDrawer()">Zamknij</button>
+      </div>
+      <div id="drawer-body"></div>
+    </div>
+  </div>
+
+  <!-- PRZYCISK WIADOMOŚCI (PRZYSZŁY CZAT) -->
+  <button class="btn fab-msg" onclick="alert('Moduł Wiadomości / Czat podepniemy w kolejnym etapie rozbudowy KLONN.')">
+    💬 Wiadomości
+  </button>
+
+  <script>
+    // WKLEJ TUTAJ SWÓJ LINK /exec Z GOOGLE APPS SCRIPT:
+    const API_URL = 'https://script.google.com/macros/s/AKfycbz47x98NKQmJ5TyZkLM-oGXILUxtb30V_0WoEibx5gCzpR2V5nBlbsqjr_YMy_Vz3Ir3Q/exec';
+
+    let scanner = null;
+    let qrLocked = false;
+    let adminCreds = { login: '', haslo: '' };
+    let employees = [];
+    let logs = [];
+    let summaryRows = [];
+    let activeSection = 'ALL';
+    let chartInstance = null;
+
+    document.getElementById('month-picker').value = new Date().toISOString().slice(0, 7);
+
+    function switchView(view) {
+      const isQr = view === 'qr';
+      document.getElementById('view-qr').classList.toggle('hidden', !isQr);
+      document.getElementById('view-admin').classList.toggle('hidden', isQr);
+      document.getElementById('nav-qr').classList.toggle('active', isQr);
+      document.getElementById('nav-admin').classList.toggle('active', !isQr);
+      if (isQr) startScanner();
+      else stopScanner();
+    }
+
+    async function startScanner() {
+      if (scanner) return;
+      try {
+        scanner = new Html5Qrcode('reader');
+        await scanner.start(
+          { facingMode: 'environment' },
+          { fps: 10, qrbox: { width: 240, height: 240 } },
+          onScanSuccess
+        );
+      } catch {
+        setQrMsg('Brak dostępu do kamery — sprawdź uprawnienia przeglądarki i HTTPS.', true);
+      }
+    }
+
+    async function stopScanner() {
+      if (!scanner) return;
+      try { await scanner.stop(); await scanner.clear(); } catch {}
+      scanner = null;
+    }
+
+    async function onScanSuccess(decodedText) {
+      if (qrLocked) return;
+      qrLocked = true;
+      setQrMsg('Weryfikuję kod QR...', false);
+
+      try {
+        const res = await fetch(API_URL, {
+          method: 'POST',
+          body: JSON.stringify({ action: 'scan', token: decodedText.trim() })
+        });
+        const data = await res.json();
+        if (data.ok) {
+          const label = data.typ === 'WEJSCIE' ? 'START ZMIANY' : 'KONIEC ZMIANY';
+          setQrMsg(`${data.imie} — ${label} (${data.timestamp.slice(11, 16)})`, false);
+        } else {
+          setQrMsg(data.error || 'Błąd skanu', true);
+        }
+      } catch {
+        setQrMsg('Błąd połączenia z Google Apps Script.', true);
+      }
+
+      setTimeout(() => {
+        qrLocked = false;
+        setQrMsg('Gotowe do kolejnego skanu', false);
+      }, 3000);
+    }
+
+    function setQrMsg(msg, isErr) {
+      const el = document.getElementById('qr-status');
+      el.textContent = msg;
+      el.className = 'status-msg ' + (isErr ? 'status-err' : 'status-ok');
+    }
+
+    async function loginAdmin() {
+      adminCreds.login = document.getElementById('adm-login').value.trim();
+      adminCreds.haslo = document.getElementById('adm-pass').value;
+      const msg = document.getElementById('login-msg');
+      msg.className = 'status-msg';
+      msg.textContent = 'Logowanie...';
+      msg.classList.remove('hidden');
+
+      const ok = await loadAdminMonth();
+      if (ok) {
+        document.getElementById('admin-login').classList.add('hidden');
+        document.getElementById('admin-cockpit').classList.remove('hidden');
+      } else {
+        msg.className = 'status-msg status-err';
+        msg.textContent = 'Błędny login, hasło lub brak dostępu do Apps Script.';
+      }
+    }
+
+    function logoutAdmin() {
+      adminCreds = { login: '', haslo: '' };
+      document.getElementById('admin-cockpit').classList.add('hidden');
+      document.getElementById('admin-login').classList.remove('hidden');
+      document.getElementById('login-msg').classList.add('hidden');
+    }
+
+    async function loadAdminMonth() {
+      const month = document.getElementById('month-picker').value;
+      try {
+        const res = await fetch(API_URL, {
+          method: 'POST',
+          body: JSON.stringify({
+            action: 'admin_month',
+            login: adminCreds.login,
+            haslo: adminCreds.haslo,
+            month
+          })
+        });
+        const data = await res.json();
+        if (!data.ok) return false;
+        employees = data.employees || [];
+        logs = data.logs || [];
+        computeSummary();
+        renderAll();
+        return true;
+      } catch {
+        return false;
+      }
+    }
+
+    function computeSummary() {
+      const sorted = [...logs].sort((a, b) => a.timestamp.localeCompare(b.timestamp));
+      const openShifts = {};
+      const map = {};
+
+      employees.forEach(e => {
+        map[e.id] = {
+          id: e.id,
+          imie: e.imie,
+          stanowisko: e.stanowisko || 'inne',
+          minutes: 0,
+          days: new Set(),
+          brakWyjscia: 0,
+          logs: []
+        };
+      });
+
+      sorted.forEach(l => {
+        if (!map[l.id]) {
+          map[l.id] = { id: l.id, imie: l.imie, stanowisko: l.stanowisko || 'inne', minutes: 0, days: new Set(), brakWyjscia: 0, logs: [] };
+        }
+        map[l.id].logs.push(l);
+        if (l.data) map[l.id].days.add(l.data);
+
+        const ts = new Date(l.timestamp.replace(' ', 'T')).getTime();
+        if (l.typ === 'WEJSCIE') openShifts[l.id] = ts;
+        else if (l.typ === 'WYJSCIE' && openShifts[l.id]) {
+          map[l.id].minutes += Math.max(0, (ts - openShifts[l.id]) / 60000);
+          delete openShifts[l.id];
+        }
+      });
+
+      Object.keys(openShifts).forEach(id => {
+        if (map[id]) map[id].brakWyjscia += 1;
+      });
+
+      summaryRows = Object.values(map).map(m => {
+        const hrs = Math.floor(m.minutes / 60);
+        const mins = Math.round(m.minutes % 60);
+        return {
+          ...m,
+          dniCount: m.days.size,
+          godzNum: Number((m.minutes / 60).toFixed(2)),
+          czasLabel: `${hrs}h ${mins}min`
+        };
+      }).sort((a, b) => a.imie.localeCompare(b.imie, 'pl'));
+    }
+
+    function setSectionFilter(sec, btn) {
+      activeSection = sec;
+      document.querySelectorAll('.filter-pill').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      renderAll();
+    }
+
+    function getFilteredRows() {
+      const q = document.getElementById('search-emp').value.trim().toLowerCase();
+      const hideEmpty = document.getElementById('flt-hide-empty').checked;
+      const onlyErr = document.getElementById('flt-only-err').checked;
+
+      return summaryRows.filter(r => {
+        if (q && !r.imie.toLowerCase().includes(q) && !r.stanowisko.toLowerCase().includes(q)) return false;
+        if (activeSection !== 'ALL' && !r.stanowisko.toLowerCase().includes(activeSection)) return false;
+        if (hideEmpty && r.dniCount === 0 && r.minutes === 0) return false;
+        if (onlyErr && r.brakWyjscia === 0) return false;
+        return true;
+      });
+    }
+
+    function getInitials(name) {
+      return name.split(/\s+/).filter(Boolean).slice(0, 2).map(s => s[0].toUpperCase()).join('') || '?';
+    }
+
+    function renderAll() {
+      const rows = getFilteredRows();
+      const tbody = document.getElementById('report-tbody');
+
+      if (!rows.length) {
+        tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:#64748b;padding:24px;">Brak pracowników dla wybranych filtrów.</td></tr>';
+      } else {
+        tbody.innerHTML = rows.map(r => `
+          <tr class="${r.brakWyjscia ? 'row-error' : ''}">
+            <td class="sticky-col">
+              <div class="emp-cell">
+                <div class="avatar">${getInitials(r.imie)}</div>
+                <div>
+                  <div class="emp-name">${r.imie}</div>
+                  <div class="emp-meta">
+                    <span class="tag">${r.stanowisko}</span>
+                    ${r.brakWyjscia ? '<span class="tag tag-err">Brak wyjścia</span>' : ''}
+                  </div>
+                </div>
+              </div>
+            </td>
+            <td class="${r.dniCount > 0 ? 'cell-ok' : ''}">${r.dniCount} dni</td>
+            <td><strong>${r.czasLabel}</strong><div style="font-size:0.74rem;color:#64748b;">${r.godzNum.toFixed(2)} h</div></td>
+            <td>${r.brakWyjscia ? `<span class="tag tag-err">Wymaga korekty (${r.brakWyjscia})</span>` : '<span style="color:#16a34a;font-size:0.82rem;">OK</span>'}</td>
+            <td><button class="btn btn-sm" onclick="openEmpDrawer('${r.id}')">Historia / Edytuj</button></td>
+          </tr>
+        `).join('');
+      }
+
+      renderChart(rows);
+    }
+
+    function renderChart(rows) {
+      const ctx = document.getElementById('hoursChart');
+      if (chartInstance) chartInstance.destroy();
+      chartInstance = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: rows.map(r => r.imie),
+          datasets: [{
+            label: 'Przepracowane godziny',
+            data: rows.map(r => r.godzNum),
+            backgroundColor: rows.map(r => r.brakWyjscia ? '#dc2626' : '#16a34a'),
+            borderRadius: 6
+          }]
+        },
+        options: {
+          responsive: true,
+          plugins: { legend: { display: false } },
+          scales: { y: { beginAtZero: true } }
+        }
+      });
+    }
+
+    function openEmpDrawer(empId) {
+      const emp = summaryRows.find(r => r.id === empId);
+      if (!emp) return;
+      document.getElementById('drawer-title').textContent = `${emp.imie} — edycja wsteczna`;
+      const body = document.getElementById('drawer-body');
+
+      const items = emp.logs.slice().reverse().map(l => {
+        const timeShort = (l.timestamp.split(' ')[1] || '00:00:00').slice(0, 5);
+        return `
+          <div class="log-item">
+            <div class="log-grid">
+              <div>
+                <label>Typ</label>
+                <select id="ed-typ-${l.row}">
+                  <option value="WEJSCIE" ${l.typ === 'WEJSCIE' ? 'selected' : ''}>WEJSCIE</option>
+                  <option value="WYJSCIE" ${l.typ === 'WYJSCIE' ? 'selected' : ''}>WYJSCIE</option>
+                </select>
+              </div>
+              <div>
+                <label>Godzina</label>
+                <input id="ed-time-${l.row}" type="time" value="${timeShort}" />
+              </div>
+            </div>
+            <label>Data</label>
+            <input id="ed-date-${l.row}" type="date" value="${l.data}" />
+            <label>Uwagi</label>
+            <input id="ed-note-${l.row}" value="${(l.uwagi || '').replace(/"/g, '&quot;')}" />
+            <button class="btn btn-blue btn-sm" onclick="saveEdit(${l.row})">Zapisz zmiany</button>
+          </div>`;
+      }).join('');
+
+      body.innerHTML = items || '<p style="color:#64748b;">Brak wpisów w wybranym miesiącu.</p>';
+      document.getElementById('drawer-backdrop').classList.remove('hidden');
+    }
+
+    function openAddDrawer() {
+      document.getElementById('drawer-title').textContent = 'Dodaj wpis wsteczny';
+      const today = new Date().toISOString().slice(0, 10);
+      const opts = employees.map(e =>
+        `<option value="${e.id}" data-imie="${e.imie}" data-stan="${e.stanowisko}">${e.imie} (${e.stanowisko})</option>`
+      ).join('');
+
+      document.getElementById('drawer-body').innerHTML = `
+        <label>Pracownik</label>
+        <select id="add-emp">${opts}</select>
+        <div class="log-grid">
+          <div>
+            <label>Typ</label>
+            <select id="add-typ">
+              <option value="WEJSCIE">WEJSCIE</option>
+              <option value="WYJSCIE">WYJSCIE</option>
+            </select>
+          </div>
+          <div>
+            <label>Godzina</label>
+            <input id="add-time" type="time" value="12:00" />
+          </div>
+        </div>
+        <label>Data</label>
+        <input id="add-date" type="date" value="${today}" />
+        <label>Powód korekty / uwagi</label>
+        <input id="add-note" placeholder="np. brak skanu po serwisie" />
+        <button class="btn btn-primary" style="width:100%;" onclick="saveNewRetro()">Zapisz wpis</button>
+      `;
+      document.getElementById('drawer-backdrop').classList.remove('hidden');
+    }
+
+    function closeDrawer() {
+      document.getElementById('drawer-backdrop').classList.add('hidden');
+    }
+
+    async function saveEdit(row) {
+      const payload = {
+        action: 'admin_update',
+        login: adminCreds.login,
+        haslo: adminCreds.haslo,
+        row,
+        typ: document.getElementById(`ed-typ-${row}`).value,
+        data: document.getElementById(`ed-date-${row}`).value,
+        godzina: document.getElementById(`ed-time-${row}`).value,
+        uwagi: document.getElementById(`ed-note-${row}`).value.trim() || 'Edycja admina'
+      };
+      const res = await fetch(API_URL, { method: 'POST', body: JSON.stringify(payload) });
+      const out = await res.json();
+      if (out.ok) {
+        closeDrawer();
+        await loadAdminMonth();
+      } else alert(out.error || 'Błąd zapisu');
+    }
+
+    async function saveNewRetro() {
+      const sel = document.getElementById('add-emp');
+      const opt = sel.options[sel.selectedIndex];
+      const payload = {
+        action: 'admin_add',
+        login: adminCreds.login,
+        haslo: adminCreds.haslo,
+        id: opt.value,
+        imie: opt.dataset.imie,
+        stanowisko: opt.dataset.stan,
+        typ: document.getElementById('add-typ').value,
+        data: document.getElementById('add-date').value,
+        godzina: document.getElementById('add-time').value,
+        uwagi: document.getElementById('add-note').value.trim() || 'Korekta admina'
+      };
+      const res = await fetch(API_URL, { method: 'POST', body: JSON.stringify(payload) });
+      const out = await res.json();
+      if (out.ok) {
+        closeDrawer();
+        await loadAdminMonth();
+      } else alert(out.error || 'Błąd dodawania');
+    }
+
+    function exportCSV() {
+      const month = document.getElementById('month-picker').value;
+      const rows = getFilteredRows();
+      const header = 'Pracownik;Stanowisko;Dni;Czas;Godziny_dziesietnie;Brak_wyjscia\n';
+      const body = rows.map(r =>
+        `${r.imie};${r.stanowisko};${r.dniCount};${r.czasLabel};${String(r.godzNum).replace('.', ',')};${r.brakWyjscia}`
+      ).join('\n');
+      const blob = new Blob(['\uFEFF' + header + body], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `KLONN_raport_${month}.csv`;
+      a.click();
+    }
+
+    startScanner();
+  </script>
 </body>
 </html>
