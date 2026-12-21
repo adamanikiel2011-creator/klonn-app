@@ -4,758 +4,732 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#ffffff" />
-  <title>KLONN — Czas pracy i Raporty</title>
+  <title>KLONN — Raporty i Ewidencja czasu pracy</title>
   <script src="https://unpkg.com/html5-qrcode"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <style>
     :root {
-      --bg: #f4f6f9;
+      --bg: #eef2f7;
       --surface: #ffffff;
-      --border: #e2e8f0;
+      --subtle: #f8fafc;
+      --border: #dde3ec;
       --text: #1e293b;
       --muted: #64748b;
-      --primary: #16a34a;
-      --primary-bg: #dcfce7;
+      --green: #22b573;
+      --green-soft: #e6f7ef;
       --blue: #2563eb;
-      --blue-bg: #dbeafe;
-      --err: #dc2626;
-      --err-bg: #fee2e2;
-      --warn: #d97706;
-      --warn-bg: #fef3c7;
+      --blue-soft: #e8f0fe;
+      --red: #dc2626;
+      --red-soft: #fdecec;
+      --amber: #eab308;
+      --purple: #6366f1;
     }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--text); font-size: 14px; }
+    body { margin: 0; background: var(--bg); color: var(--text); font-size: 13px; }
 
-    /* TOPBAR */
+    /* TOPBAR inEwi-like */
     .topbar {
       background: var(--surface);
       border-bottom: 1px solid var(--border);
-      padding: 0 20px;
-      height: 58px;
+      height: 54px;
+      padding: 0 18px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       position: sticky;
       top: 0;
-      z-index: 30;
+      z-index: 40;
     }
-    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.15rem; letter-spacing: 0.05em; }
-    .brand-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--primary); }
-    .nav-tabs { display: flex; gap: 6px; }
-    .nav-btn {
-      border: 1px solid transparent;
-      background: transparent;
-      color: var(--muted);
-      padding: 8px 14px;
-      border-radius: 8px;
-      font-weight: 600;
-      cursor: pointer;
+    .brand-wrap { display: flex; align-items: center; gap: 22px; }
+    .brand { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 1.05rem; letter-spacing: 0.04em; }
+    .brand-badge { background: var(--green); color: #fff; font-size: 0.7rem; padding: 2px 6px; border-radius: 5px; }
+    .top-nav { display: flex; gap: 4px; }
+    .top-btn {
+      border: none; background: transparent; color: var(--muted);
+      padding: 7px 12px; border-radius: 7px; font-weight: 600; cursor: pointer;
     }
-    .nav-btn:hover { background: var(--bg); color: var(--text); }
-    .nav-btn.active { background: var(--blue-bg); color: var(--blue); border-color: #bfdbfe; }
+    .top-btn:hover { background: var(--subtle); color: var(--text); }
+    .top-btn.active { background: var(--blue-soft); color: var(--blue); }
 
-    /* CONTAINERS */
     .hidden { display: none !important; }
-    .container-qr { max-width: 520px; margin: 28px auto; padding: 0 16px; }
-    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 18px; margin-bottom: 16px; }
 
-    /* QR */
-    #reader { width: 100%; border-radius: 10px; overflow: hidden; }
-    .status-msg { text-align: center; margin-top: 14px; font-weight: 600; min-height: 24px; padding: 10px; border-radius: 8px; }
-    .status-ok { background: var(--primary-bg); color: #166534; }
-    .status-err { background: var(--err-bg); color: #991b1b; }
+    /* QR VIEW */
+    .qr-wrap { max-width: 500px; margin: 32px auto; padding: 0 16px; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 18px; }
+    #reader { width: 100%; border-radius: 8px; overflow: hidden; }
+    .msg { margin-top: 12px; padding: 10px; border-radius: 8px; font-weight: 600; text-align: center; }
+    .msg-ok { background: var(--green-soft); color: #116b43; }
+    .msg-err { background: var(--red-soft); color: #991b1b; }
 
     /* LOGIN */
-    .login-box { max-width: 380px; margin: 48px auto; }
-    label { display: block; font-size: 0.82rem; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
-    input, select, textarea {
-      width: 100%;
-      padding: 9px 11px;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      font-size: 0.92rem;
-      color: var(--text);
-      background: var(--surface);
-      margin-bottom: 12px;
+    .login-card { max-width: 380px; margin: 56px auto; }
+    label { display: block; font-size: 0.78rem; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
+    input, select {
+      width: 100%; padding: 8px 10px; border: 1px solid var(--border);
+      border-radius: 7px; background: var(--surface); color: var(--text); margin-bottom: 10px;
     }
-    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--blue); }
 
-    /* BUTTONS */
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      padding: 8px 14px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text);
-      font-weight: 600;
-      font-size: 0.86rem;
-      cursor: pointer;
-    }
-    .btn:hover { background: var(--bg); }
-    .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
-    .btn-primary:hover { background: #15803d; }
-    .btn-blue { background: var(--blue); color: #fff; border-color: var(--blue); }
-    .btn-blue:hover { background: #1d4ed8; }
-    .btn-sm { padding: 5px 10px; font-size: 0.8rem; }
+    /* SHELL */
+    .shell { display: grid; grid-template-columns: 235px 1fr; min-height: calc(100vh - 54px); }
 
-    /* REPORT LAYOUT (inEwi style) */
-    .report-shell { display: grid; grid-template-columns: 260px 1fr; min-height: calc(100vh - 58px); }
+    /* SIDEBAR */
     .sidebar {
       background: var(--surface);
       border-right: 1px solid var(--border);
-      padding: 16px;
-      overflow-y: auto;
+      padding: 14px 12px;
     }
-    .sidebar-section { margin-bottom: 18px; }
-    .sidebar-title { font-size: 0.78rem; font-weight: 700; text-transform: uppercase; color: var(--muted); letter-spacing: 0.04em; margin-bottom: 8px; }
-    .toggle-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 6px 0;
-      font-size: 0.86rem;
-      cursor: pointer;
+    .search-box { margin-bottom: 14px; }
+    .search-box input { margin: 0; background: var(--subtle); }
+    .sb-group { margin-bottom: 16px; }
+    .sb-head {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 0.8rem; font-weight: 700; color: var(--text); margin-bottom: 6px;
     }
-    .toggle-row input { width: auto; margin: 0; }
-    .filter-pill {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      width: 100%;
-      padding: 7px 10px;
-      border: none;
-      background: transparent;
-      border-radius: 7px;
-      text-align: left;
-      font-size: 0.86rem;
-      color: var(--text);
-      cursor: pointer;
-      margin-bottom: 2px;
+    .sb-item {
+      display: block; width: 100%; text-align: left; border: none; background: transparent;
+      padding: 6px 8px; border-radius: 6px; color: var(--muted); font-weight: 500; cursor: pointer;
     }
-    .filter-pill:hover { background: var(--bg); }
-    .filter-pill.active { background: var(--blue-bg); color: var(--blue); font-weight: 600; }
-    .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+    .sb-item:hover { background: var(--subtle); color: var(--text); }
+    .sb-item.active { background: var(--blue-soft); color: var(--blue); font-weight: 700; }
+    .switch-row {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 7px 4px; font-size: 0.82rem; color: var(--text); cursor: pointer;
+    }
+    .switch-row input { width: auto; margin: 0; accent-color: var(--blue); }
+    .status-btn {
+      display: flex; align-items: center; gap: 8px; width: 100%;
+      border: none; background: transparent; padding: 5px 8px; border-radius: 6px;
+      font-size: 0.82rem; color: var(--text); cursor: pointer; text-align: left;
+    }
+    .status-btn:hover { background: var(--subtle); }
+    .status-btn.active { background: var(--blue-soft); color: var(--blue); font-weight: 700; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
 
-    /* MAIN AREA */
-    .main-area { padding: 18px 22px; overflow-x: auto; }
-    .main-header {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      margin-bottom: 14px;
+    /* MAIN */
+    .main { padding: 16px 20px 80px; overflow-x: auto; }
+    .page-bar {
+      display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between;
+      gap: 12px; margin-bottom: 10px;
     }
-    .title-group { display: flex; align-items: center; gap: 10px; }
-    .title-group h2 { margin: 0; font-size: 1.25rem; }
-    .month-badge {
-      padding: 4px 10px;
-      border-radius: 8px;
-      background: var(--blue-bg);
-      color: var(--blue);
-      font-weight: 700;
-      border: 1px solid #bfdbfe;
-      width: auto;
-      margin: 0;
+    .page-title-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .page-title-row h1 { margin: 0; font-size: 1.35rem; font-weight: 700; }
+    .month-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: var(--blue-soft); color: var(--blue); border: 1px solid #c7d9fc;
+      border-radius: 7px; padding: 4px 10px; font-weight: 700;
     }
-    .actions-bar { display: flex; flex-wrap: wrap; gap: 8px; }
+    .month-pill input[type="month"] {
+      border: none; background: transparent; color: var(--blue); font-weight: 700;
+      width: auto; margin: 0; padding: 0; cursor: pointer;
+    }
+    .btn {
+      border: 1px solid var(--border); background: var(--surface); color: var(--text);
+      padding: 6px 12px; border-radius: 7px; font-weight: 600; font-size: 0.82rem; cursor: pointer;
+    }
+    .btn:hover { background: var(--subtle); }
+    .btn-primary { background: var(--green); color: #fff; border-color: var(--green); }
+    .btn-blue { background: var(--blue); color: #fff; border-color: var(--blue); }
+    .btn-sm { padding: 4px 8px; font-size: 0.76rem; }
+
+    .subtabs { display: flex; gap: 18px; border-bottom: 1px solid var(--border); margin-bottom: 12px; }
+    .subtab {
+      border: none; background: transparent; padding: 8px 2px; font-weight: 600;
+      color: var(--muted); cursor: pointer; border-bottom: 2px solid transparent;
+    }
+    .subtab.active { color: var(--blue); border-bottom-color: var(--blue); }
+
+    .date-nav-row { display: flex; align-items: center; gap: 6px; margin-bottom: 10px; }
 
     /* TABLE */
-    .table-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; margin-bottom: 16px; }
-    .table-scroll { overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; min-width: 720px; }
-    th, td { border-bottom: 1px solid var(--border); border-right: 1px solid #f1f5f9; padding: 10px 12px; text-align: left; vertical-align: middle; }
+    .table-wrap { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; min-width: 780px; }
+    th, td { border-bottom: 1px solid var(--border); border-right: 1px solid #eef2f6; padding: 9px 10px; vertical-align: middle; }
     th:last-child, td:last-child { border-right: none; }
-    thead tr.group-row th {
-      background: #f8fafc;
-      font-size: 0.7rem;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: var(--muted);
-      padding: 6px 12px;
+    tr.grp th {
+      background: var(--subtle); font-size: 0.68rem; text-transform: uppercase;
+      letter-spacing: 0.04em; color: var(--muted); text-align: center; padding: 5px 8px;
     }
-    thead tr.col-row th {
-      background: #f8fafc;
-      font-size: 0.78rem;
-      font-weight: 700;
-      color: var(--text);
-    }
-    th.col-ok { background: var(--primary) !important; color: #fff !important; }
-    tr.row-error td { background: #fff1f2; }
-    .sticky-col { position: sticky; left: 0; background: var(--surface); z-index: 5; min-width: 220px; box-shadow: 1px 0 0 var(--border); }
-    tr.row-error .sticky-col { background: #fff1f2; }
+    tr.cols th { background: var(--subtle); font-size: 0.76rem; font-weight: 700; text-align: left; }
+    th.col-presence { background: var(--green) !important; color: #fff !important; text-align: center !important; }
+    .sticky-emp { position: sticky; left: 0; background: var(--surface); z-index: 5; min-width: 250px; box-shadow: 1px 0 0 var(--border); }
+    tr.emp-row { cursor: pointer; }
+    tr.emp-row:hover td { background: #f8fbff; }
+    tr.emp-row.err td { background: var(--red-soft); }
+    tr.emp-row.err .sticky-emp { background: var(--red-soft); }
 
-    .emp-cell { display: flex; align-items: center; gap: 10px; }
+    .emp-box { display: flex; align-items: center; gap: 10px; }
     .avatar {
-      width: 32px; height: 32px; border-radius: 8px;
-      background: #e0e7ff; color: #3730a3;
-      font-weight: 700; font-size: 0.78rem;
-      display: flex; align-items: center; justify-content: center;
-      flex-shrink: 0;
+      width: 32px; height: 32px; border-radius: 7px; background: #e2e8f0; color: #475569;
+      font-weight: 700; font-size: 0.78rem; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
     }
-    .emp-name { font-weight: 600; font-size: 0.9rem; }
-    .emp-meta { display: flex; gap: 4px; margin-top: 2px; flex-wrap: wrap; }
-    .tag {
+    .emp-name { font-weight: 600; color: var(--text); }
+    .badges { display: flex; gap: 4px; margin-top: 3px; flex-wrap: wrap; }
+    .badge {
       font-size: 0.68rem; padding: 1px 6px; border-radius: 4px;
-      background: #f1f5f9; color: var(--muted); border: 1px solid var(--border);
+      border: 1px solid var(--border); background: var(--subtle); color: var(--muted);
     }
-    .tag-err { background: var(--err-bg); color: var(--err); border-color: #fecaca; font-weight: 700; }
-    .cell-ok { background: #f0fdf4; color: #166534; font-weight: 600; }
+    .badge-err { background: #fee2e2; color: var(--red); border-color: #fca5a5; font-weight: 700; }
+    .chevron { color: var(--muted); font-size: 0.85rem; margin-left: auto; }
 
-    /* DRAWER (edycja wsteczna bez prompt()) */
-    .drawer-backdrop {
-      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.35);
-      z-index: 50; display: flex; justify-content: flex-end;
-    }
-    .drawer {
-      width: 100%; max-width: 440px; background: var(--surface); height: 100%;
-      padding: 20px; overflow-y: auto; box-shadow: -8px 0 24px rgba(15, 23, 42, 0.12);
-    }
-    .drawer-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 12px; margin-bottom: 14px; }
-    .log-item { border: 1px solid var(--border); border-radius: 10px; padding: 10px; margin-bottom: 10px; background: #f8fafc; }
-    .log-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-
-    /* FLOATING MESSAGES BUTTON */
-    .fab-msg {
-      position: fixed; right: 20px; bottom: 20px; z-index: 25;
-      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.14);
-      padding: 10px 16px; border-radius: 999px;
+    .presence-cell { background: #edf9f3; color: #116b43; font-weight: 700; text-align: center; }
+    .err-icon {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 18px; height: 18px; border-radius: 50%; background: var(--red); color: #fff;
+      font-size: 0.72rem; font-weight: 800;
     }
 
-    @media (max-width: 860px) {
-      .report-shell { grid-template-columns: 1fr; }
+    /* ACCORDION CALENDAR */
+    .cal-panel { background: #f8fafc; padding: 14px 16px; }
+    .cal-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; flex-wrap: wrap; gap: 8px; }
+    .cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; margin-bottom: 12px; }
+    .cal-dow { font-size: 0.72rem; font-weight: 700; color: var(--muted); text-align: center; }
+    .cal-day {
+      border: 1px solid var(--border); border-radius: 7px; padding: 6px;
+      min-height: 54px; background: #fff;
+    }
+    .cal-day.ok { background: var(--green-soft); border-color: #9be2c0; color: #0f5f3b; }
+    .cal-day.err { background: var(--red-soft); border-color: #f5b4b4; color: #991b1b; }
+    .cal-day-num { font-weight: 700; font-size: 0.76rem; }
+    .cal-day-val { font-size: 0.7rem; margin-top: 2px; }
+
+    .day-log {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 8px; background: #fff; border: 1px solid var(--border); border-radius: 7px;
+      padding: 8px 10px; margin-bottom: 6px;
+    }
+
+    /* DRAWER */
+    .backdrop { position: fixed; inset: 0; background: rgba(15,23,42,0.35); z-index: 60; display: flex; justify-content: flex-end; }
+    .drawer { width: 100%; max-width: 430px; background: #fff; height: 100%; padding: 18px; overflow-y: auto; }
+    .log-card { border: 1px solid var(--border); border-radius: 8px; padding: 10px; background: var(--subtle); margin-bottom: 10px; }
+    .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+    /* FLOATING CHAT */
+    .chat-fab {
+      position: fixed; right: 18px; bottom: 16px; z-index: 45;
+      background: #fff; border: 1px solid var(--border); border-radius: 999px;
+      padding: 9px 16px; font-weight: 700; color: var(--blue);
+      box-shadow: 0 6px 18px rgba(15,23,42,0.12); cursor: pointer;
+    }
+
+    @media (max-width: 880px) {
+      .shell { grid-template-columns: 1fr; }
       .sidebar { border-right: none; border-bottom: 1px solid var(--border); }
     }
     @media print {
-      .topbar, .sidebar, .actions-bar, .fab-msg, .drawer-backdrop { display: none !important; }
-      .report-shell { grid-template-columns: 1fr; }
-      .main-area { padding: 0; }
+      .topbar, .sidebar, .chat-fab, .backdrop, .btn { display: none !important; }
+      .shell { grid-template-columns: 1fr; }
     }
   </style>
 </head>
 <body>
 
   <header class="topbar">
-    <div class="brand"><span class="brand-dot"></span> KLONN</div>
-    <nav class="nav-tabs">
-      <button id="nav-qr" class="nav-btn active" onclick="switchView('qr')">Skaner QR</button>
-      <button id="nav-admin" class="nav-btn" onclick="switchView('admin')">Raporty / Admin</button>
-    </nav>
+    <div class="brand-wrap">
+      <div class="brand">KLONN <span class="brand-badge">RCP</span></div>
+      <nav class="top-nav">
+        <button id="nav-qr" class="top-btn" onclick="switchView('qr')">Skaner QR</button>
+        <button id="nav-admin" class="top-btn active" onclick="switchView('admin')">Raporty</button>
+      </nav>
+    </div>
+    <div id="user-chip" style="font-size:0.8rem;color:var(--muted);">Panel restauracji</div>
   </header>
 
-  <!-- WIDOK 1: SKANER QR -->
-  <section id="view-qr" class="container-qr">
+  <!-- QR -->
+  <section id="view-qr" class="qr-wrap hidden">
     <div class="card">
-      <h2 style="margin:0 0 12px;font-size:1.1rem;text-align:center;">Rejestracja czasu pracy (QR)</h2>
+      <h2 style="margin:0 0 12px;text-align:center;">Skanowanie QR — Wejście / Wyjście</h2>
       <div id="reader"></div>
-      <div id="qr-status" class="status-msg">Skieruj kamerę na kod QR pracownika</div>
+      <div id="qr-msg" class="msg msg-ok">Skieruj kamerę na kod QR pracownika</div>
     </div>
   </section>
 
-  <!-- WIDOK 2: ADMIN / RAPORTY -->
-  <section id="view-admin" class="hidden">
-    <!-- LOGOWANIE -->
-    <div id="admin-login" class="login-box card">
-      <h2 style="margin:0 0 14px;font-size:1.15rem;">Logowanie administratora</h2>
+  <!-- ADMIN / RAPORTY -->
+  <section id="view-admin">
+    <div id="login-box" class="card login-card">
+      <h2 style="margin:0 0 12px;">Logowanie do raportów</h2>
       <label for="adm-login">Login</label>
-      <input id="adm-login" autocomplete="username" placeholder="np. szef" />
+      <input id="adm-login" autocomplete="username" />
       <label for="adm-pass">Hasło</label>
-      <input id="adm-pass" type="password" autocomplete="current-password" placeholder="••••••" />
-      <button class="btn btn-primary" style="width:100%;" onclick="loginAdmin()">Zaloguj do raportów</button>
-      <div id="login-msg" class="status-msg hidden"></div>
+      <input id="adm-pass" type="password" autocomplete="current-password" />
+      <button class="btn btn-primary" style="width:100%;" onclick="loginAdmin()">Zaloguj</button>
+      <div id="login-msg" class="msg msg-err hidden"></div>
     </div>
 
-    <!-- KOKPIT RAPORTOWY -->
-    <div id="admin-cockpit" class="report-shell hidden">
+    <div id="cockpit" class="shell hidden">
       <aside class="sidebar">
-        <div class="sidebar-section">
-          <label for="search-emp">Szukaj pracownika</label>
-          <input id="search-emp" placeholder="Imię lub stanowisko..." oninput="renderAll()" />
+        <div class="search-box">
+          <input id="q-emp" placeholder="Szukaj..." oninput="renderAll()" />
         </div>
 
-        <div class="sidebar-section">
-          <div class="sidebar-title">Widok</div>
-          <label class="toggle-row">
-            <span>Ukryj bez danych</span>
-            <input id="flt-hide-empty" type="checkbox" onchange="renderAll()" />
+        <div class="sb-group">
+          <div class="sb-head">Zakres dat</div>
+          <button class="sb-item" onclick="setRangeMode('week', this)">Tydzień</button>
+          <button class="sb-item active" onclick="setRangeMode('month', this)">Miesiąc</button>
+          <button class="sb-item" onclick="setRangeMode('period', this)">Okres rozl.</button>
+        </div>
+
+        <div class="sb-group">
+          <label class="switch-row">
+            <span>Ukryj pracowników bez danych</span>
+            <input id="f-hide-empty" type="checkbox" onchange="renderAll()" />
           </label>
-          <label class="toggle-row">
-            <span>Tylko błędy (brak wyjścia)</span>
-            <input id="flt-only-err" type="checkbox" onchange="renderAll()" />
+          <label class="switch-row">
+            <span>Tylko ostrzeżenia</span>
+            <input id="f-warn" type="checkbox" onchange="renderAll()" />
+          </label>
+          <label class="switch-row">
+            <span>Tylko błędy</span>
+            <input id="f-err" type="checkbox" onchange="renderAll()" />
           </label>
         </div>
 
-        <div class="sidebar-section">
-          <div class="sidebar-title">Sekcja / Stanowisko</div>
-          <button class="filter-pill active" data-sec="ALL" onclick="setSectionFilter('ALL', this)">
-            <span class="dot" style="background:#3b82f6"></span> Wszyscy
-          </button>
-          <button class="filter-pill" data-sec="kuchnia" onclick="setSectionFilter('kuchnia', this)">
-            <span class="dot" style="background:#16a34a"></span> Kuchnia
-          </button>
-          <button class="filter-pill" data-sec="sala" onclick="setSectionFilter('sala', this)">
-            <span class="dot" style="background:#8b5cf6"></span> Sala
-          </button>
-          <button class="filter-pill" data-sec="zmywak" onclick="setSectionFilter('zmywak', this)">
-            <span class="dot" style="background:#f59e0b"></span> Zmywak
-          </button>
+        <div class="sb-group">
+          <div class="sb-head">Status</div>
+          <button class="status-btn active" data-sec="ALL" onclick="setSection('ALL', this)"><span class="dot" style="background:#2563eb"></span>Wszyscy</button>
+          <button class="status-btn" data-sec="kuchnia" onclick="setSection('kuchnia', this)"><span class="dot" style="background:#22b573"></span>Kuchnia</button>
+          <button class="status-btn" data-sec="sala" onclick="setSection('sala', this)"><span class="dot" style="background:#eab308"></span>Sala</button>
+          <button class="status-btn" data-sec="zmywak" onclick="setSection('zmywak', this)"><span class="dot" style="background:#6366f1"></span>Zmywak</button>
+          <button class="status-btn" data-sec="manager" onclick="setSection('manager', this)"><span class="dot" style="background:#ef4444"></span>Manager</button>
         </div>
 
-        <div class="sidebar-section">
-          <button class="btn" style="width:100%;" onclick="logoutAdmin()">Wyloguj</button>
-        </div>
+        <button class="btn" style="width:100%;" onclick="logoutAdmin()">Wyloguj</button>
       </aside>
 
-      <main class="main-area">
-        <div class="main-header">
-          <div class="title-group">
-            <h2>Raporty</h2>
-            <input id="month-picker" class="month-badge" type="month" onchange="loadAdminMonth()" />
+      <main class="main">
+        <div class="page-bar">
+          <div class="page-title-row">
+            <h1>Raporty</h1>
+            <div class="month-pill">
+              <span id="month-label">Grudzień 2026</span>
+              <input id="month-picker" type="month" onchange="syncMonthLabel();loadMonth();" />
+            </div>
           </div>
-          <div class="actions-bar">
-            <button class="btn btn-primary" onclick="openAddDrawer()">+ Dodaj wpis wsteczny</button>
-            <button class="btn" onclick="loadAdminMonth()">Odśwież</button>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button class="btn btn-primary" onclick="openAddDrawer()">+ Dodaj wpis</button>
+            <button class="btn" onclick="loadMonth()">Odśwież</button>
             <button class="btn" onclick="exportCSV()">Pobierz CSV</button>
             <button class="btn" onclick="window.print()">Drukuj</button>
           </div>
         </div>
 
-        <!-- TABELA RAPORTOWA -->
-        <div class="table-card">
-          <div class="table-scroll">
-            <table>
-              <thead>
-                <tr class="group-row">
-                  <th class="sticky-col"></th>
-                  <th>Statusy dni</th>
-                  <th>Sumy czasów</th>
-                  <th>Kontrola</th>
-                  <th>Akcje</th>
-                </tr>
-                <tr class="col-row">
-                  <th class="sticky-col">Imię i nazwisko, rola i tagi</th>
-                  <th class="col-ok">Obecność</th>
-                  <th>Czas pracy</th>
-                  <th>Ostrzeżenia</th>
-                  <th>Korekty</th>
-                </tr>
-              </thead>
-              <tbody id="report-tbody"></tbody>
-            </table>
-          </div>
+        <div class="subtabs">
+          <button id="sub-list" class="subtab" onclick="setSubtab('list')">Lista obecności</button>
+          <button id="sub-ewid" class="subtab active" onclick="setSubtab('ewid')">Ewidencja czasu pracy</button>
         </div>
 
-        <!-- WYKRES MIESIĘCZNY -->
-        <div class="card">
-          <h3 style="margin:0 0 12px;font-size:1rem;">Wykres godzin w miesiącu</h3>
-          <canvas id="hoursChart" height="110"></canvas>
+        <div class="date-nav-row">
+          <button class="btn btn-sm" onclick="shiftMonth(-1)">←</button>
+          <button class="btn btn-sm" onclick="shiftMonth(1)">→</button>
+          <button class="btn btn-sm" onclick="goTodayMonth()">Dzisiaj</button>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr class="grp">
+                <th class="sticky-emp"></th>
+                <th colspan="1">Statusy dni</th>
+                <th colspan="1">Sumy czasów</th>
+                <th>Kontrola</th>
+                <th>Korekty</th>
+              </tr>
+              <tr class="cols">
+                <th class="sticky-emp">Imię i nazwisko, rola i tagi</th>
+                <th class="col-presence">Obecność</th>
+                <th>Czas pracy</th>
+                <th>Błędy</th>
+                <th>Akcja</th>
+              </tr>
+            </thead>
+            <tbody id="tbody"></tbody>
+          </table>
+        </div>
+
+        <div class="card" style="margin-top:14px;">
+          <canvas id="chart" height="90"></canvas>
         </div>
       </main>
     </div>
   </section>
 
-  <!-- PANEL BOCZNY: EDYCJA WSTECZNA / DODAWANIE WPISU -->
-  <div id="drawer-backdrop" class="drawer-backdrop hidden" onclick="if(event.target===this) closeDrawer()">
+  <!-- DRAWER -->
+  <div id="drawer-bg" class="backdrop hidden" onclick="if(event.target===this) closeDrawer()">
     <div class="drawer">
-      <div class="drawer-header">
-        <h3 id="drawer-title" style="margin:0;font-size:1.05rem;">Edycja godzin</h3>
+      <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border);padding-bottom:10px;margin-bottom:12px;">
+        <h3 id="drawer-title" style="margin:0;">Korekta wpisów</h3>
         <button class="btn btn-sm" onclick="closeDrawer()">Zamknij</button>
       </div>
       <div id="drawer-body"></div>
     </div>
   </div>
 
-  <!-- PRZYCISK WIADOMOŚCI (PRZYSZŁY CZAT) -->
-  <button class="btn fab-msg" onclick="alert('Moduł Wiadomości / Czat podepniemy w kolejnym etapie rozbudowy KLONN.')">
-    💬 Wiadomości
-  </button>
+  <button class="chat-fab" onclick="alert('Moduł Wiadomości podepniemy do zakładki Wiadomości w arkuszu.')">💬 Wiadomości</button>
 
   <script>
-    // WKLEJ TUTAJ SWÓJ LINK /exec Z GOOGLE APPS SCRIPT:
     const API_URL = 'https://script.google.com/macros/s/AKfycbz47x98NKQmJ5TyZkLM-oGXILUxtb30V_0WoEibx5gCzpR2V5nBlbsqjr_YMy_Vz3Ir3Q/exec';
 
-    let scanner = null;
-    let qrLocked = false;
-    let adminCreds = { login: '', haslo: '' };
-    let employees = [];
-    let logs = [];
-    let summaryRows = [];
-    let activeSection = 'ALL';
-    let chartInstance = null;
+    let scanner = null, qrLock = false;
+    let creds = { login: '', haslo: '' };
+    let employees = [], logs = [], summary = [];
+    let sectionFilter = 'ALL', rangeMode = 'month', subtab = 'ewid', expandedId = null;
+    let chart = null;
 
-    document.getElementById('month-picker').value = new Date().toISOString().slice(0, 7);
+    const monthsPl = ['Styczeń','Luty','Marzec','Kwiecień','Maj','Czerwiec','Lipiec','Sierpień','Wrzesień','Październik','Listopad','Grudzień'];
 
-    function switchView(view) {
-      const isQr = view === 'qr';
-      document.getElementById('view-qr').classList.toggle('hidden', !isQr);
-      document.getElementById('view-admin').classList.toggle('hidden', isQr);
-      document.getElementById('nav-qr').classList.toggle('active', isQr);
-      document.getElementById('nav-admin').classList.toggle('active', !isQr);
-      if (isQr) startScanner();
-      else stopScanner();
+    function goTodayMonth() {
+      document.getElementById('month-picker').value = new Date().toISOString().slice(0, 7);
+      syncMonthLabel();
+      expandedId = null;
+      loadMonth();
     }
 
-    async function startScanner() {
+    function syncMonthLabel() {
+      const v = document.getElementById('month-picker').value || '2026-12';
+      const [y, m] = v.split('-').map(Number);
+      document.getElementById('month-label').textContent = `${monthsPl[(m || 1) - 1]} ${y}`;
+    }
+
+    function shiftMonth(d) {
+      const inp = document.getElementById('month-picker');
+      const [y, m] = inp.value.split('-').map(Number);
+      const dt = new Date(y, m - 1 + d, 1);
+      inp.value = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}`;
+      syncMonthLabel();
+      expandedId = null;
+      loadMonth();
+    }
+
+    goTodayMonth();
+
+    function switchView(v) {
+      const qr = v === 'qr';
+      document.getElementById('view-qr').classList.toggle('hidden', !qr);
+      document.getElementById('view-admin').classList.toggle('hidden', qr);
+      document.getElementById('nav-qr').classList.toggle('active', qr);
+      document.getElementById('nav-admin').classList.toggle('active', !qr);
+      if (qr) startQr(); else stopQr();
+    }
+
+    async function startQr() {
       if (scanner) return;
       try {
         scanner = new Html5Qrcode('reader');
-        await scanner.start(
-          { facingMode: 'environment' },
-          { fps: 10, qrbox: { width: 240, height: 240 } },
-          onScanSuccess
-        );
-      } catch {
-        setQrMsg('Brak dostępu do kamery — sprawdź uprawnienia przeglądarki i HTTPS.', true);
-      }
-    }
-
-    async function stopScanner() {
-      if (!scanner) return;
-      try { await scanner.stop(); await scanner.clear(); } catch {}
-      scanner = null;
-    }
-
-    async function onScanSuccess(decodedText) {
-      if (qrLocked) return;
-      qrLocked = true;
-      setQrMsg('Weryfikuję kod QR...', false);
-
-      try {
-        const res = await fetch(API_URL, {
-          method: 'POST',
-          body: JSON.stringify({ action: 'scan', token: decodedText.trim() })
+        await scanner.start({ facingMode: 'environment' }, { fps: 10, qrbox: 230 }, async txt => {
+          if (qrLock) return;
+          qrLock = true;
+          try {
+            const r = await fetch(API_URL, { method: 'POST', body: JSON.stringify({ action: 'scan', token: txt.trim() }) });
+            const d = await r.json();
+            setQrMsg(d.ok ? `${d.imie} — ${d.typ}` : (d.error || 'Błąd'), !d.ok);
+          } catch { setQrMsg('Błąd połączenia', true); }
+          setTimeout(() => qrLock = false, 2500);
         });
-        const data = await res.json();
-        if (data.ok) {
-          const label = data.typ === 'WEJSCIE' ? 'START ZMIANY' : 'KONIEC ZMIANY';
-          setQrMsg(`${data.imie} — ${label} (${data.timestamp.slice(11, 16)})`, false);
-        } else {
-          setQrMsg(data.error || 'Błąd skanu', true);
-        }
-      } catch {
-        setQrMsg('Błąd połączenia z Google Apps Script.', true);
-      }
-
-      setTimeout(() => {
-        qrLocked = false;
-        setQrMsg('Gotowe do kolejnego skanu', false);
-      }, 3000);
+      } catch { setQrMsg('Brak dostępu do kamery', true); }
     }
-
-    function setQrMsg(msg, isErr) {
-      const el = document.getElementById('qr-status');
-      el.textContent = msg;
-      el.className = 'status-msg ' + (isErr ? 'status-err' : 'status-ok');
+    async function stopQr() { if (!scanner) return; try { await scanner.stop(); await scanner.clear(); } catch {} scanner = null; }
+    function setQrMsg(t, err) {
+      const el = document.getElementById('qr-msg');
+      el.textContent = t;
+      el.className = 'msg ' + (err ? 'msg-err' : 'msg-ok');
     }
 
     async function loginAdmin() {
-      adminCreds.login = document.getElementById('adm-login').value.trim();
-      adminCreds.haslo = document.getElementById('adm-pass').value;
-      const msg = document.getElementById('login-msg');
-      msg.className = 'status-msg';
-      msg.textContent = 'Logowanie...';
-      msg.classList.remove('hidden');
-
-      const ok = await loadAdminMonth();
+      creds.login = document.getElementById('adm-login').value.trim();
+      creds.haslo = document.getElementById('adm-pass').value;
+      const ok = await loadMonth();
       if (ok) {
-        document.getElementById('admin-login').classList.add('hidden');
-        document.getElementById('admin-cockpit').classList.remove('hidden');
+        document.getElementById('login-box').classList.add('hidden');
+        document.getElementById('cockpit').classList.remove('hidden');
+        document.getElementById('user-chip').textContent = creds.login;
       } else {
-        msg.className = 'status-msg status-err';
-        msg.textContent = 'Błędny login, hasło lub brak dostępu do Apps Script.';
+        const m = document.getElementById('login-msg');
+        m.textContent = 'Błędny login lub hasło.';
+        m.classList.remove('hidden');
       }
     }
 
     function logoutAdmin() {
-      adminCreds = { login: '', haslo: '' };
-      document.getElementById('admin-cockpit').classList.add('hidden');
-      document.getElementById('admin-login').classList.remove('hidden');
-      document.getElementById('login-msg').classList.add('hidden');
+      creds = { login: '', haslo: '' };
+      document.getElementById('cockpit').classList.add('hidden');
+      document.getElementById('login-box').classList.remove('hidden');
     }
 
-    async function loadAdminMonth() {
+    async function loadMonth() {
       const month = document.getElementById('month-picker').value;
       try {
-        const res = await fetch(API_URL, {
+        const r = await fetch(API_URL, {
           method: 'POST',
-          body: JSON.stringify({
-            action: 'admin_month',
-            login: adminCreds.login,
-            haslo: adminCreds.haslo,
-            month
-          })
+          body: JSON.stringify({ action: 'admin_month', login: creds.login, haslo: creds.haslo, month })
         });
-        const data = await res.json();
-        if (!data.ok) return false;
-        employees = data.employees || [];
-        logs = data.logs || [];
+        const d = await r.json();
+        if (!d.ok) return false;
+        employees = d.employees || [];
+        logs = d.logs || [];
         computeSummary();
         renderAll();
         return true;
-      } catch {
-        return false;
+      } catch { return false; }
+    }
+
+    function pairMinutes(list) {
+      const sorted = [...list]
+        .map(l => ({ ...l, ts: Date.parse(String(l.timestamp || '').trim().replace(' ', 'T')) }))
+        .filter(l => !Number.isNaN(l.ts))
+        .sort((a, b) => a.ts - b.ts);
+      let openTs = null, minutes = 0, err = 0;
+      for (const l of sorted) {
+        if (l.typ === 'WEJSCIE') {
+          if (openTs !== null) err++;
+          openTs = l.ts;
+        } else if (l.typ === 'WYJSCIE') {
+          if (openTs !== null && l.ts >= openTs) {
+            minutes += (l.ts - openTs) / 60000;
+            openTs = null;
+          }
+        }
       }
+      if (openTs !== null) err++;
+      return { minutes, err, sorted };
     }
 
     function computeSummary() {
-      const sorted = [...logs].sort((a, b) => a.timestamp.localeCompare(b.timestamp));
-      const openShifts = {};
       const map = {};
-
       employees.forEach(e => {
-        map[e.id] = {
-          id: e.id,
-          imie: e.imie,
-          stanowisko: e.stanowisko || 'inne',
-          minutes: 0,
-          days: new Set(),
-          brakWyjscia: 0,
-          logs: []
-        };
+        const id = String(e.id).trim();
+        map[id] = { id, imie: String(e.imie).trim(), stanowisko: String(e.stanowisko || '').trim(), logs: [], days: new Set(), minutes: 0, err: 0 };
       });
-
-      sorted.forEach(l => {
-        if (!map[l.id]) {
-          map[l.id] = { id: l.id, imie: l.imie, stanowisko: l.stanowisko || 'inne', minutes: 0, days: new Set(), brakWyjscia: 0, logs: [] };
-        }
-        map[l.id].logs.push(l);
-        if (l.data) map[l.id].days.add(l.data);
-
-        const ts = new Date(l.timestamp.replace(' ', 'T')).getTime();
-        if (l.typ === 'WEJSCIE') openShifts[l.id] = ts;
-        else if (l.typ === 'WYJSCIE' && openShifts[l.id]) {
-          map[l.id].minutes += Math.max(0, (ts - openShifts[l.id]) / 60000);
-          delete openShifts[l.id];
-        }
+      logs.forEach(l => {
+        const id = String(l.id).trim();
+        if (!id) return;
+        if (!map[id]) map[id] = { id, imie: String(l.imie).trim(), stanowisko: String(l.stanowisko || '').trim(), logs: [], days: new Set(), minutes: 0, err: 0 };
+        map[id].logs.push(l);
+        if (l.data) map[id].days.add(String(l.data).slice(0, 10));
       });
-
-      Object.keys(openShifts).forEach(id => {
-        if (map[id]) map[id].brakWyjscia += 1;
-      });
-
-      summaryRows = Object.values(map).map(m => {
-        const hrs = Math.floor(m.minutes / 60);
-        const mins = Math.round(m.minutes % 60);
-        return {
-          ...m,
-          dniCount: m.days.size,
-          godzNum: Number((m.minutes / 60).toFixed(2)),
-          czasLabel: `${hrs}h ${mins}min`
-        };
+      summary = Object.values(map).map(m => {
+        const byDay = {};
+        m.logs.forEach(l => {
+          const day = String(l.data || '').slice(0, 10);
+          if (!byDay[day]) byDay[day] = [];
+          byDay[day].push(l);
+        });
+        let totalMin = 0, totalErr = 0;
+        const dayRows = Object.keys(byDay).sort().map(day => {
+          const p = pairMinutes(byDay[day]);
+          totalMin += p.minutes;
+          totalErr += p.err;
+          return { day, minutes: p.minutes, err: p.err, logs: p.sorted };
+        });
+        const h = Math.floor(totalMin / 60), min = Math.round(totalMin % 60);
+        return { ...m, dayRows, minutes: totalMin, err: totalErr, dni: m.days.size, godzNum: Number((totalMin / 60).toFixed(2)), label: `${h}h ${min}min` };
       }).sort((a, b) => a.imie.localeCompare(b.imie, 'pl'));
     }
 
-    function setSectionFilter(sec, btn) {
-      activeSection = sec;
-      document.querySelectorAll('.filter-pill').forEach(p => p.classList.remove('active'));
+    function setRangeMode(mode, btn) {
+      rangeMode = mode;
+      document.querySelectorAll('.sb-item').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
       renderAll();
     }
+    function setSection(sec, btn) {
+      sectionFilter = sec;
+      document.querySelectorAll('.status-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderAll();
+    }
+    function setSubtab(tab) {
+      subtab = tab;
+      document.getElementById('sub-list').classList.toggle('active', tab === 'list');
+      document.getElementById('sub-ewid').classList.toggle('active', tab === 'ewid');
+      renderAll();
+    }
 
-    function getFilteredRows() {
-      const q = document.getElementById('search-emp').value.trim().toLowerCase();
-      const hideEmpty = document.getElementById('flt-hide-empty').checked;
-      const onlyErr = document.getElementById('flt-only-err').checked;
-
-      return summaryRows.filter(r => {
+    function getFiltered() {
+      const q = document.getElementById('q-emp').value.trim().toLowerCase();
+      const hideEmpty = document.getElementById('f-hide-empty').checked;
+      const onlyErr = document.getElementById('f-err').checked;
+      const onlyWarn = document.getElementById('f-warn').checked;
+      return summary.filter(r => {
         if (q && !r.imie.toLowerCase().includes(q) && !r.stanowisko.toLowerCase().includes(q)) return false;
-        if (activeSection !== 'ALL' && !r.stanowisko.toLowerCase().includes(activeSection)) return false;
-        if (hideEmpty && r.dniCount === 0 && r.minutes === 0) return false;
-        if (onlyErr && r.brakWyjscia === 0) return false;
+        if (sectionFilter !== 'ALL' && !r.stanowisko.toLowerCase().includes(sectionFilter)) return false;
+        if (hideEmpty && r.dni === 0 && r.minutes === 0) return false;
+        if (onlyErr && r.err === 0) return false;
+        if (onlyWarn && r.minutes > 0 && r.minutes >= 160 * 60) return false;
         return true;
       });
     }
 
-    function getInitials(name) {
-      return name.split(/\s+/).filter(Boolean).slice(0, 2).map(s => s[0].toUpperCase()).join('') || '?';
+    function initials(n) { return n.split(/\s+/).filter(Boolean).slice(0,2).map(x=>x[0].toUpperCase()).join('') || '?'; }
+
+    function renderCalendarHtml(emp, monthStr) {
+      const [y, m] = monthStr.split('-').map(Number);
+      const offset = (new Date(y, m - 1, 1).getDay() + 6) % 7;
+      const daysInMonth = new Date(y, m, 0).getDate();
+      const dayMap = Object.fromEntries(emp.dayRows.map(d => [d.day, d]));
+
+      const dows = ['Pn','Wt','Śr','Cz','Pt','Sb','Nd'].map(x => `<div class="cal-dow">${x}</div>`).join('');
+      const blanks = Array.from({ length: offset }, () => '<div></div>').join('');
+      const cells = Array.from({ length: daysInMonth }, (_, i) => {
+        const key = `${monthStr}-${String(i + 1).padStart(2, '0')}`;
+        const info = dayMap[key];
+        let cls = 'cal-day', val = '—';
+        if (info) {
+          const h = Math.floor(info.minutes / 60), min = Math.round(info.minutes % 60);
+          cls += info.err ? ' err' : ' ok';
+          val = info.err ? 'Brak wyj.' : `${h}h ${min}m`;
+        }
+        return `<div class="${cls}"><div class="cal-day-num">${i + 1}</div><div class="cal-day-val">${val}</div></div>`;
+      }).join('');
+
+      const list = emp.dayRows.length
+        ? emp.dayRows.map(d => {
+            const h = Math.floor(d.minutes / 60), min = Math.round(d.minutes % 60);
+            const times = d.logs.map(l => `${l.typ} ${(l.timestamp.split(' ')[1]||'').slice(0,5)}`).join(' · ');
+            return `<div class="day-log">
+              <div><strong>${d.day}</strong> <span style="color:var(--muted);margin-left:8px;">${times}</span> ${d.err ? '<span class="badge badge-err">Brak wyjścia</span>' : ''}</div>
+              <div><strong>${h}h ${min}min</strong></div>
+            </div>`;
+          }).join('')
+        : '<div style="color:var(--muted);">Brak wpisów w wybranym miesiącu.</div>';
+
+      return `<div class="cal-panel">
+        <div class="cal-top">
+          <strong>${emp.imie} — kalendarz pracy (${monthStr})</strong>
+          <button class="btn btn-sm" onclick="event.stopPropagation();openEmpDrawer('${emp.id}')">Edytuj wpisy</button>
+        </div>
+        <div class="cal-grid">${dows}${blanks}${cells}</div>
+        ${list}
+      </div>`;
     }
 
     function renderAll() {
-      const rows = getFilteredRows();
-      const tbody = document.getElementById('report-tbody');
+      const monthStr = document.getElementById('month-picker').value;
+      const rows = getFiltered();
+      const tbody = document.getElementById('tbody');
 
-      if (!rows.length) {
-        tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:#64748b;padding:24px;">Brak pracowników dla wybranych filtrów.</td></tr>';
-      } else {
-        tbody.innerHTML = rows.map(r => `
-          <tr class="${r.brakWyjscia ? 'row-error' : ''}">
-            <td class="sticky-col">
-              <div class="emp-cell">
-                <div class="avatar">${getInitials(r.imie)}</div>
-                <div>
-                  <div class="emp-name">${r.imie}</div>
-                  <div class="emp-meta">
-                    <span class="tag">${r.stanowisko}</span>
-                    ${r.brakWyjscia ? '<span class="tag tag-err">Brak wyjścia</span>' : ''}
-                  </div>
+      tbody.innerHTML = rows.map(r => {
+        const mainRow = `<tr class="emp-row ${r.err ? 'err' : ''}" onclick="toggleExpand('${r.id}')">
+          <td class="sticky-emp">
+            <div class="emp-box">
+              <div class="avatar">${initials(r.imie)}</div>
+              <div>
+                <div class="emp-name">${r.imie}</div>
+                <div class="badges">
+                  <span class="badge">Pracownik</span>
+                  ${r.stanowisko ? `<span class="badge">${r.stanowisko}</span>` : ''}
+                  ${r.err ? `<span class="badge badge-err">Brak wyjścia</span>` : ''}
                 </div>
               </div>
-            </td>
-            <td class="${r.dniCount > 0 ? 'cell-ok' : ''}">${r.dniCount} dni</td>
-            <td><strong>${r.czasLabel}</strong><div style="font-size:0.74rem;color:#64748b;">${r.godzNum.toFixed(2)} h</div></td>
-            <td>${r.brakWyjscia ? `<span class="tag tag-err">Wymaga korekty (${r.brakWyjscia})</span>` : '<span style="color:#16a34a;font-size:0.82rem;">OK</span>'}</td>
-            <td><button class="btn btn-sm" onclick="openEmpDrawer('${r.id}')">Historia / Edytuj</button></td>
-          </tr>
-        `).join('');
-      }
+              <span class="chevron">${expandedId === r.id ? '∧' : '∨'}</span>
+            </div>
+          </td>
+          <td class="presence-cell">${r.dni} dni</td>
+          <td>${subtab === 'list' ? (r.dni > 0 ? 'Obecny' : 'Brak') : `<strong>${r.label}</strong>`}</td>
+          <td>${r.err ? `<span class="err-icon">!</span>` : '—'}</td>
+          <td><button class="btn btn-sm" onclick="event.stopPropagation();openEmpDrawer('${r.id}')">Korekta</button></td>
+        </tr>`;
+        const detailRow = expandedId === r.id ? `<tr><td colspan="5" style="padding:0;">${renderCalendarHtml(r, monthStr)}</td></tr>` : '';
+        return mainRow + detailRow;
+      }).join('') || '<tr><td colspan="5" style="text-align:center;padding:24px;color:var(--muted);">Brak danych.</td></tr>';
 
       renderChart(rows);
     }
 
+    function toggleExpand(id) { expandedId = expandedId === id ? null : id; renderAll(); }
+
     function renderChart(rows) {
-      const ctx = document.getElementById('hoursChart');
-      if (chartInstance) chartInstance.destroy();
-      chartInstance = new Chart(ctx, {
+      const ctx = document.getElementById('chart');
+      if (chart) chart.destroy();
+      chart = new Chart(ctx, {
         type: 'bar',
         data: {
           labels: rows.map(r => r.imie),
-          datasets: [{
-            label: 'Przepracowane godziny',
-            data: rows.map(r => r.godzNum),
-            backgroundColor: rows.map(r => r.brakWyjscia ? '#dc2626' : '#16a34a'),
-            borderRadius: 6
-          }]
+          datasets: [{ label: 'Godziny', data: rows.map(r => r.godzNum), backgroundColor: rows.map(r => r.err ? '#dc2626' : '#22b573'), borderRadius: 5 }]
         },
-        options: {
-          responsive: true,
-          plugins: { legend: { display: false } },
-          scales: { y: { beginAtZero: true } }
-        }
+        options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
       });
     }
 
-    function openEmpDrawer(empId) {
-      const emp = summaryRows.find(r => r.id === empId);
+    function openEmpDrawer(id) {
+      const emp = summary.find(x => x.id === id);
       if (!emp) return;
-      document.getElementById('drawer-title').textContent = `${emp.imie} — edycja wsteczna`;
-      const body = document.getElementById('drawer-body');
-
-      const items = emp.logs.slice().reverse().map(l => {
-        const timeShort = (l.timestamp.split(' ')[1] || '00:00:00').slice(0, 5);
-        return `
-          <div class="log-item">
-            <div class="log-grid">
-              <div>
-                <label>Typ</label>
-                <select id="ed-typ-${l.row}">
-                  <option value="WEJSCIE" ${l.typ === 'WEJSCIE' ? 'selected' : ''}>WEJSCIE</option>
-                  <option value="WYJSCIE" ${l.typ === 'WYJSCIE' ? 'selected' : ''}>WYJSCIE</option>
-                </select>
-              </div>
-              <div>
-                <label>Godzina</label>
-                <input id="ed-time-${l.row}" type="time" value="${timeShort}" />
-              </div>
-            </div>
-            <label>Data</label>
-            <input id="ed-date-${l.row}" type="date" value="${l.data}" />
-            <label>Uwagi</label>
-            <input id="ed-note-${l.row}" value="${(l.uwagi || '').replace(/"/g, '&quot;')}" />
-            <button class="btn btn-blue btn-sm" onclick="saveEdit(${l.row})">Zapisz zmiany</button>
-          </div>`;
-      }).join('');
-
-      body.innerHTML = items || '<p style="color:#64748b;">Brak wpisów w wybranym miesiącu.</p>';
-      document.getElementById('drawer-backdrop').classList.remove('hidden');
+      document.getElementById('drawer-title').textContent = `${emp.imie} — korekta`;
+      document.getElementById('drawer-body').innerHTML = emp.logs.slice().reverse().map(l => {
+        const tm = (l.timestamp.split(' ')[1] || '00:00').slice(0, 5);
+        return `<div class="log-card">
+          <div class="row2">
+            <div><label>Typ</label><select id="t-${l.row}"><option value="WEJSCIE" ${l.typ==='WEJSCIE'?'selected':''}>WEJSCIE</option><option value="WYJSCIE" ${l.typ==='WYJSCIE'?'selected':''}>WYJSCIE</option></select></div>
+            <div><label>Godzina</label><input id="h-${l.row}" type="time" value="${tm}" /></div>
+          </div>
+          <label>Data</label><input id="d-${l.row}" type="date" value="${l.data}" />
+          <label>Uwagi</label><input id="n-${l.row}" value="${(l.uwagi||'').replace(/"/g,'&quot;')}" />
+          <button class="btn btn-blue btn-sm" onclick="saveEdit(${l.row})">Zapisz</button>
+        </div>`;
+      }).join('') || '<p>Brak wpisów.</p>';
+      document.getElementById('drawer-bg').classList.remove('hidden');
     }
 
     function openAddDrawer() {
-      document.getElementById('drawer-title').textContent = 'Dodaj wpis wsteczny';
       const today = new Date().toISOString().slice(0, 10);
-      const opts = employees.map(e =>
-        `<option value="${e.id}" data-imie="${e.imie}" data-stan="${e.stanowisko}">${e.imie} (${e.stanowisko})</option>`
-      ).join('');
-
+      const opts = employees.map(e => `<option value="${e.id}" data-imie="${e.imie}" data-stan="${e.stanowisko}">${e.imie}</option>`).join('');
+      document.getElementById('drawer-title').textContent = 'Dodaj wpis ręczny';
       document.getElementById('drawer-body').innerHTML = `
-        <label>Pracownik</label>
-        <select id="add-emp">${opts}</select>
-        <div class="log-grid">
-          <div>
-            <label>Typ</label>
-            <select id="add-typ">
-              <option value="WEJSCIE">WEJSCIE</option>
-              <option value="WYJSCIE">WYJSCIE</option>
-            </select>
-          </div>
-          <div>
-            <label>Godzina</label>
-            <input id="add-time" type="time" value="12:00" />
-          </div>
+        <label>Pracownik</label><select id="add-emp">${opts}</select>
+        <div class="row2">
+          <div><label>Typ</label><select id="add-typ"><option value="WEJSCIE">WEJSCIE</option><option value="WYJSCIE">WYJSCIE</option></select></div>
+          <div><label>Godzina</label><input id="add-time" type="time" value="09:00" /></div>
         </div>
-        <label>Data</label>
-        <input id="add-date" type="date" value="${today}" />
-        <label>Powód korekty / uwagi</label>
-        <input id="add-note" placeholder="np. brak skanu po serwisie" />
-        <button class="btn btn-primary" style="width:100%;" onclick="saveNewRetro()">Zapisz wpis</button>
+        <label>Data</label><input id="add-date" type="date" value="${today}" />
+        <label>Uwagi</label><input id="add-note" placeholder="Korekta admina" />
+        <button class="btn btn-primary" style="width:100%;" onclick="saveAdd()">Zapisz wpis</button>
       `;
-      document.getElementById('drawer-backdrop').classList.remove('hidden');
+      document.getElementById('drawer-bg').classList.remove('hidden');
     }
 
-    function closeDrawer() {
-      document.getElementById('drawer-backdrop').classList.add('hidden');
-    }
+    function closeDrawer() { document.getElementById('drawer-bg').classList.add('hidden'); }
 
     async function saveEdit(row) {
-      const payload = {
-        action: 'admin_update',
-        login: adminCreds.login,
-        haslo: adminCreds.haslo,
-        row,
-        typ: document.getElementById(`ed-typ-${row}`).value,
-        data: document.getElementById(`ed-date-${row}`).value,
-        godzina: document.getElementById(`ed-time-${row}`).value,
-        uwagi: document.getElementById(`ed-note-${row}`).value.trim() || 'Edycja admina'
-      };
-      const res = await fetch(API_URL, { method: 'POST', body: JSON.stringify(payload) });
+      const res = await fetch(API_URL, {
+        method: 'POST',
+        body: JSON.stringify({
+          action: 'admin_update', login: creds.login, haslo: creds.haslo, row,
+          typ: document.getElementById(`t-${row}`).value,
+          data: document.getElementById(`d-${row}`).value,
+          godzina: document.getElementById(`h-${row}`).value,
+          uwagi: document.getElementById(`n-${row}`).value
+        })
+      });
       const out = await res.json();
-      if (out.ok) {
-        closeDrawer();
-        await loadAdminMonth();
-      } else alert(out.error || 'Błąd zapisu');
+      if (out.ok) { closeDrawer(); await loadMonth(); } else alert(out.error || 'Błąd');
     }
 
-    async function saveNewRetro() {
+    async function saveAdd() {
       const sel = document.getElementById('add-emp');
       const opt = sel.options[sel.selectedIndex];
-      const payload = {
-        action: 'admin_add',
-        login: adminCreds.login,
-        haslo: adminCreds.haslo,
-        id: opt.value,
-        imie: opt.dataset.imie,
-        stanowisko: opt.dataset.stan,
-        typ: document.getElementById('add-typ').value,
-        data: document.getElementById('add-date').value,
-        godzina: document.getElementById('add-time').value,
-        uwagi: document.getElementById('add-note').value.trim() || 'Korekta admina'
-      };
-      const res = await fetch(API_URL, { method: 'POST', body: JSON.stringify(payload) });
+      const res = await fetch(API_URL, {
+        method: 'POST',
+        body: JSON.stringify({
+          action: 'admin_add', login: creds.login, haslo: creds.haslo,
+          id: opt.value, imie: opt.dataset.imie, stanowisko: opt.dataset.stan,
+          typ: document.getElementById('add-typ').value,
+          data: document.getElementById('add-date').value,
+          godzina: document.getElementById('add-time').value,
+          uwagi: document.getElementById('add-note').value || 'Korekta admina'
+        })
+      });
       const out = await res.json();
-      if (out.ok) {
-        closeDrawer();
-        await loadAdminMonth();
-      } else alert(out.error || 'Błąd dodawania');
+      if (out.ok) { closeDrawer(); await loadMonth(); } else alert(out.error || 'Błąd');
     }
 
     function exportCSV() {
       const month = document.getElementById('month-picker').value;
-      const rows = getFilteredRows();
-      const header = 'Pracownik;Stanowisko;Dni;Czas;Godziny_dziesietnie;Brak_wyjscia\n';
-      const body = rows.map(r =>
-        `${r.imie};${r.stanowisko};${r.dniCount};${r.czasLabel};${String(r.godzNum).replace('.', ',')};${r.brakWyjscia}`
-      ).join('\n');
-      const blob = new Blob(['\uFEFF' + header + body], { type: 'text/csv;charset=utf-8;' });
+      const rows = getFiltered();
+      const csv = 'Pracownik;Stanowisko;Dni;Czas;Godziny;Bledy\n' + rows.map(r => `${r.imie};${r.stanowisko};${r.dni};${r.label};${String(r.godzNum).replace('.',',')};${r.err}`).join('\n');
       const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = `KLONN_raport_${month}.csv`;
+      a.href = URL.createObjectURL(new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' }));
+      a.download = `KLONN_${month}.csv`;
       a.click();
     }
-
-    startScanner();
   </script>
 </body>
 </html>
