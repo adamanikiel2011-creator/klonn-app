@@ -27,7 +27,7 @@
     * { box-sizing: border-box; font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     body { margin: 0; background: var(--bg); color: var(--text); font-size: 13px; }
 
-    /* TOPBAR inEwi-like */
+    /* TOPBAR */
     .topbar {
       background: var(--surface);
       border-bottom: 1px solid var(--border);
@@ -185,11 +185,13 @@
     .cal-dow { font-size: 0.72rem; font-weight: 700; color: var(--muted); text-align: center; }
     .cal-day {
       border: 1px solid var(--border); border-radius: 7px; padding: 6px;
-      min-height: 54px; background: #fff;
+      min-height: 56px; background: #fff;
     }
+    .cal-day.admin-click { cursor: pointer; }
+    .cal-day.admin-click:hover { border-color: var(--blue); box-shadow: 0 0 0 1px var(--blue); }
     .cal-day.ok { background: var(--green-soft); border-color: #9be2c0; color: #0f5f3b; }
     .cal-day.err { background: var(--red-soft); border-color: #f5b4b4; color: #991b1b; }
-    .cal-day-num { font-weight: 700; font-size: 0.76rem; }
+    .cal-day-num { font-weight: 700; font-size: 0.76rem; display: flex; justify-content: space-between; }
     .cal-day-val { font-size: 0.7rem; margin-top: 2px; }
 
     .day-log {
@@ -201,7 +203,7 @@
     /* DRAWER */
     .backdrop { position: fixed; inset: 0; background: rgba(15,23,42,0.35); z-index: 60; display: flex; justify-content: flex-end; }
     .drawer { width: 100%; max-width: 430px; background: #fff; height: 100%; padding: 18px; overflow-y: auto; }
-    .log-card { border: 1px solid var(--border); border-radius: 8px; padding: 10px; background: var(--subtle); margin-bottom: 10px; }
+    .log-card { border: 1px solid var(--border); border-radius: 8px; padding: 12px; background: var(--subtle); margin-bottom: 10px; }
     .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 
     /* FLOATING CHAT */
@@ -367,7 +369,7 @@
   <button class="chat-fab" onclick="alert('Moduł Wiadomości podepniemy do zakładki Wiadomości w arkuszu.')">💬 Wiadomości</button>
 
   <script>
-    const API_URL = 'https://script.google.com/macros/s/AKfycbz47x98NKQmJ5TyZkLM-oGXILUxtb30V_0WoEibx5gCzpR2V5nBlbsqjr_YMy_Vz3Ir3Q/exec';
+    const API_URL = 'WKLEJ_SWOJ_LINK_EXEC';
 
     let scanner = null, qrLock = false;
     let creds = { login: '', haslo: '' };
@@ -376,6 +378,10 @@
     let chart = null;
 
     const monthsPl = ['Styczeń','Luty','Marzec','Kwiecień','Maj','Czerwiec','Lipiec','Sierpień','Wrzesień','Październik','Listopad','Grudzień'];
+
+    function isAdminAuthenticated() {
+      return Boolean(creds.login && creds.haslo);
+    }
 
     function goTodayMonth() {
       document.getElementById('month-picker').value = new Date().toISOString().slice(0, 7);
@@ -400,7 +406,8 @@
       loadMonth();
     }
 
-    goTodayMonth();
+    document.getElementById('month-picker').value = new Date().toISOString().slice(0, 7);
+    syncMonthLabel();
 
     function switchView(v) {
       const qr = v === 'qr';
@@ -441,7 +448,7 @@
       if (ok) {
         document.getElementById('login-box').classList.add('hidden');
         document.getElementById('cockpit').classList.remove('hidden');
-        document.getElementById('user-chip').textContent = creds.login;
+        document.getElementById('user-chip').textContent = `Admin: ${creds.login}`;
       } else {
         const m = document.getElementById('login-msg');
         m.textContent = 'Błędny login lub hasło.';
@@ -451,11 +458,15 @@
 
     function logoutAdmin() {
       creds = { login: '', haslo: '' };
+      expandedId = null;
+      closeDrawer();
       document.getElementById('cockpit').classList.add('hidden');
       document.getElementById('login-box').classList.remove('hidden');
+      document.getElementById('user-chip').textContent = 'Panel restauracji';
     }
 
     async function loadMonth() {
+      if (!isAdminAuthenticated()) return false;
       const month = document.getElementById('month-picker').value;
       try {
         const r = await fetch(API_URL, {
@@ -566,6 +577,7 @@
       const offset = (new Date(y, m - 1, 1).getDay() + 6) % 7;
       const daysInMonth = new Date(y, m, 0).getDate();
       const dayMap = Object.fromEntries(emp.dayRows.map(d => [d.day, d]));
+      const adminOk = isAdminAuthenticated();
 
       const dows = ['Pn','Wt','Śr','Cz','Pt','Sb','Nd'].map(x => `<div class="cal-dow">${x}</div>`).join('');
       const blanks = Array.from({ length: offset }, () => '<div></div>').join('');
@@ -578,7 +590,9 @@
           cls += info.err ? ' err' : ' ok';
           val = info.err ? 'Brak wyj.' : `${h}h ${min}m`;
         }
-        return `<div class="${cls}"><div class="cal-day-num">${i + 1}</div><div class="cal-day-val">${val}</div></div>`;
+        if (adminOk) cls += ' admin-click';
+        const clickAttr = adminOk ? `onclick="event.stopPropagation();openDayRangeDrawer('${emp.id}','${key}')"` : '';
+        return `<div class="${cls}" ${clickAttr}><div class="cal-day-num"><span>${i + 1}</span>${adminOk ? '<span style="opacity:.55;">+</span>' : ''}</div><div class="cal-day-val">${val}</div></div>`;
       }).join('');
 
       const list = emp.dayRows.length
@@ -587,15 +601,20 @@
             const times = d.logs.map(l => `${l.typ} ${(l.timestamp.split(' ')[1]||'').slice(0,5)}`).join(' · ');
             return `<div class="day-log">
               <div><strong>${d.day}</strong> <span style="color:var(--muted);margin-left:8px;">${times}</span> ${d.err ? '<span class="badge badge-err">Brak wyjścia</span>' : ''}</div>
-              <div><strong>${h}h ${min}min</strong></div>
+              <div style="display:flex;align-items:center;gap:8px;">
+                <strong>${h}h ${min}min</strong>
+                ${adminOk ? `<button class="btn btn-sm" onclick="event.stopPropagation();openDayRangeDrawer('${emp.id}','${d.day}')">Od–Do</button>` : ''}
+              </div>
             </div>`;
           }).join('')
-        : '<div style="color:var(--muted);">Brak wpisów w wybranym miesiącu.</div>';
+        : '<div style="color:var(--muted);">Brak wpisów w wybranym miesiącu.' + (adminOk ? ' Kliknij dowolny dzień w kalendarzu, aby dodać godziny od–do.' : '') + '</div>';
 
       return `<div class="cal-panel">
         <div class="cal-top">
-          <strong>${emp.imie} — kalendarz pracy (${monthStr})</strong>
-          <button class="btn btn-sm" onclick="event.stopPropagation();openEmpDrawer('${emp.id}')">Edytuj wpisy</button>
+          <strong>${emp.imie} — kalendarz pracy (${monthStr}) · Suma: ${emp.label}</strong>
+          <div style="display:flex;gap:6px;">
+            ${adminOk ? `<button class="btn btn-sm" onclick="event.stopPropagation();openEmpDrawer('${emp.id}')">Edytuj wpisy</button>` : ''}
+          </div>
         </div>
         <div class="cal-grid">${dows}${blanks}${cells}</div>
         ${list}
@@ -606,6 +625,7 @@
       const monthStr = document.getElementById('month-picker').value;
       const rows = getFiltered();
       const tbody = document.getElementById('tbody');
+      const adminOk = isAdminAuthenticated();
 
       tbody.innerHTML = rows.map(r => {
         const mainRow = `<tr class="emp-row ${r.err ? 'err' : ''}" onclick="toggleExpand('${r.id}')">
@@ -626,7 +646,7 @@
           <td class="presence-cell">${r.dni} dni</td>
           <td>${subtab === 'list' ? (r.dni > 0 ? 'Obecny' : 'Brak') : `<strong>${r.label}</strong>`}</td>
           <td>${r.err ? `<span class="err-icon">!</span>` : '—'}</td>
-          <td><button class="btn btn-sm" onclick="event.stopPropagation();openEmpDrawer('${r.id}')">Korekta</button></td>
+          <td>${adminOk ? `<button class="btn btn-sm" onclick="event.stopPropagation();openEmpDrawer('${r.id}')">Korekta</button>` : '—'}</td>
         </tr>`;
         const detailRow = expandedId === r.id ? `<tr><td colspan="5" style="padding:0;">${renderCalendarHtml(r, monthStr)}</td></tr>` : '';
         return mainRow + detailRow;
@@ -650,7 +670,85 @@
       });
     }
 
+    function openDayRangeDrawer(empId, dayKey) {
+      if (!isAdminAuthenticated()) return;
+      const emp = summary.find(x => x.id === empId);
+      if (!emp) return;
+
+      document.getElementById('drawer-title').textContent = `${emp.imie} — ${dayKey}`;
+      document.getElementById('drawer-body').innerHTML = `
+        <div class="log-card">
+          <div style="font-size:0.8rem;color:var(--muted);margin-bottom:8px;">Dodaj czas pracy dla dnia <strong>${dayKey}</strong> (zapisze WEJSCIE i WYJSCIE).</div>
+          <div class="row2">
+            <div><label>Od (wejście)</label><input id="rng-from" type="time" value="09:00" /></div>
+            <div><label>Do (wyjście)</label><input id="rng-to" type="time" value="17:00" /></div>
+          </div>
+          <label style="display:flex;align-items:center;gap:6px;cursor:pointer;">
+            <input id="rng-overnight" type="checkbox" style="width:auto;margin:0;" />
+            Zmiana nocna (wyjście następnego dnia)
+          </label>
+          <label style="margin-top:8px;">Uwagi / powód</label>
+          <input id="rng-note" placeholder="np. wpis ręczny admina" />
+          <button class="btn btn-primary" style="width:100%;" onclick="saveDayRange('${emp.id}','${dayKey}')">Zapisz godziny od–do</button>
+        </div>
+      `;
+      document.getElementById('drawer-bg').classList.remove('hidden');
+    }
+
+    function addDaysToDateStr(dateStr, deltaDays) {
+      const [y, m, d] = dateStr.split('-').map(Number);
+      const dt = new Date(Date.UTC(y, m - 1, d + deltaDays));
+      return dt.toISOString().slice(0, 10);
+    }
+
+    async function saveDayRange(empId, dayKey) {
+      if (!isAdminAuthenticated()) return;
+      const emp = summary.find(x => x.id === empId);
+      if (!emp) return;
+
+      const fromTime = document.getElementById('rng-from').value;
+      const toTime = document.getElementById('rng-to').value;
+      const overnight = document.getElementById('rng-overnight').checked;
+      const note = (document.getElementById('rng-note').value || 'Wpis ręczny admina').trim();
+
+      if (!fromTime || !toTime) {
+        alert('Podaj godzinę rozpoczęcia i zakończenia.');
+        return;
+      }
+
+      const outDate = overnight || toTime <= fromTime ? addDaysToDateStr(dayKey, 1) : dayKey;
+
+      const base = {
+        action: 'admin_add',
+        login: creds.login,
+        haslo: creds.haslo,
+        id: emp.id,
+        imie: emp.imie,
+        stanowisko: emp.stanowisko,
+        uwagi: note
+      };
+
+      const r1 = await fetch(API_URL, {
+        method: 'POST',
+        body: JSON.stringify({ ...base, typ: 'WEJSCIE', data: dayKey, godzina: fromTime })
+      });
+      const d1 = await r1.json();
+      if (!d1.ok) return alert(d1.error || 'Błąd zapisu wejścia');
+
+      const r2 = await fetch(API_URL, {
+        method: 'POST',
+        body: JSON.stringify({ ...base, typ: 'WYJSCIE', data: outDate, godzina: toTime })
+      });
+      const d2 = await r2.json();
+      if (!d2.ok) return alert(d2.error || 'Błąd zapisu wyjścia');
+
+      expandedId = emp.id;
+      closeDrawer();
+      await loadMonth();
+    }
+
     function openEmpDrawer(id) {
+      if (!isAdminAuthenticated()) return;
       const emp = summary.find(x => x.id === id);
       if (!emp) return;
       document.getElementById('drawer-title').textContent = `${emp.imie} — korekta`;
@@ -670,6 +768,7 @@
     }
 
     function openAddDrawer() {
+      if (!isAdminAuthenticated()) return;
       const today = new Date().toISOString().slice(0, 10);
       const opts = employees.map(e => `<option value="${e.id}" data-imie="${e.imie}" data-stan="${e.stanowisko}">${e.imie}</option>`).join('');
       document.getElementById('drawer-title').textContent = 'Dodaj wpis ręczny';
@@ -689,6 +788,7 @@
     function closeDrawer() { document.getElementById('drawer-bg').classList.add('hidden'); }
 
     async function saveEdit(row) {
+      if (!isAdminAuthenticated()) return;
       const res = await fetch(API_URL, {
         method: 'POST',
         body: JSON.stringify({
@@ -704,6 +804,7 @@
     }
 
     async function saveAdd() {
+      if (!isAdminAuthenticated()) return;
       const sel = document.getElementById('add-emp');
       const opt = sel.options[sel.selectedIndex];
       const res = await fetch(API_URL, {
