@@ -483,26 +483,58 @@
       } catch { return false; }
     }
 
-    function pairMinutes(list) {
-      const sorted = [...list]
-        .map(l => ({ ...l, ts: Date.parse(String(l.timestamp || '').trim().replace(' ', 'T')) }))
-        .filter(l => !Number.isNaN(l.ts))
-        .sort((a, b) => a.ts - b.ts);
-      let openTs = null, minutes = 0, err = 0;
-      for (const l of sorted) {
-        if (l.typ === 'WEJSCIE') {
-          if (openTs !== null) err++;
-          openTs = l.ts;
-        } else if (l.typ === 'WYJSCIE') {
-          if (openTs !== null && l.ts >= openTs) {
-            minutes += (l.ts - openTs) / 60000;
-            openTs = null;
-          }
-        }
-      }
+    function normalizeTyp(t) {
+  const s = String(t || '').trim().toUpperCase().replace('Ś', 'S');
+  if (s.startsWith('WEJ')) return 'WEJSCIE';
+  if (s.startsWith('WYJ')) return 'WYJSCIE';
+  return s;
+}
+
+function parseTs(raw, fallbackDay) {
+  if (raw instanceof Date && !Number.isNaN(raw.getTime())) return raw.getTime();
+  const s = String(raw || '').trim();
+  if (!s) return NaN;
+  const isoTry = Date.parse(s.replace(' ', 'T'));
+  if (!Number.isNaN(isoTry)) return isoTry;
+  const m = s.match(/^(\d{2})[./-](\d{2})[./-](\d{4})(?:[ T](\d{2}:\d{2}(?::\d{2})?))?$/);
+  if (m) {
+    const t = m[4] || '00:00:00';
+    return Date.parse(`${m[3]}-${m[2]}-${m[1]}T${t}`);
+  }
+  if (fallbackDay && /^\d{1,2}:\d{2}/.test(s)) {
+    return Date.parse(`${fallbackDay}T${s.length === 5 ? s + ':00' : s}`);
+  }
+  return NaN;
+}
+
+function pairMinutes(list) {
+  const sorted = [...list]
+    .map(l => {
+      const typ = normalizeTyp(l.typ);
+      const day = String(l.data || '').slice(0, 10);
+      const ts = parseTs(l.timestamp, day);
+      return { ...l, typ, data: day, ts };
+    })
+    .filter(l => !Number.isNaN(l.ts))
+    .sort((a, b) => a.ts - b.ts);
+
+  let openTs = null, minutes = 0, err = 0;
+  for (const l of sorted) {
+    if (l.typ === 'WEJSCIE') {
       if (openTs !== null) err++;
-      return { minutes, err, sorted };
+      openTs = l.ts;
+    } else if (l.typ === 'WYJSCIE') {
+      if (openTs !== null && l.ts >= openTs) {
+        minutes += (l.ts - openTs) / 60000;
+        openTs = null;
+      } else {
+        err++;
+      }
     }
+  }
+  if (openTs !== null) err++;
+  return { minutes, err, sorted };
+}
 
     function computeSummary() {
       const map = {};
