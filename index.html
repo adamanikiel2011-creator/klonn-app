@@ -483,7 +483,8 @@
       } catch { return false; }
     }
 
-    function normalizeTyp(t) {
+    
+function normalizeTyp(t) {
   const s = String(t || '').trim().toUpperCase().replace('Ś', 'S');
   if (s.startsWith('WEJ')) return 'WEJSCIE';
   if (s.startsWith('WYJ')) return 'WYJSCIE';
