@@ -6,6 +6,7 @@
   <meta name="theme-color" content="#ffffff" />
   <title>KLONN — Raporty i Ewidencja czasu pracy</title>
   <script src="https://unpkg.com/html5-qrcode"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <style>
     :root {
       --bg: #f1f5f9;
@@ -130,9 +131,12 @@
     .day-log { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; background: #fff; border: 1px solid var(--border); border-radius: 7px; padding: 8px 10px; margin-bottom: 6px; }
 
     .backdrop { position: fixed; inset: 0; background: rgba(15,23,42,0.35); z-index: 60; display: flex; justify-content: flex-end; }
-    .drawer { width: 100%; max-width: 430px; background: #fff; height: 100%; padding: 18px; overflow-y: auto; }
+    .drawer { width: 100%; max-width: 450px; background: #fff; height: 100%; padding: 18px; overflow-y: auto; }
     .log-card { border: 1px solid var(--border); border-radius: 8px; padding: 12px; background: var(--subtle); margin-bottom: 10px; }
     .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .token-row { display: flex; gap: 6px; align-items: center; margin-bottom: 10px; }
+    .token-row input { margin-bottom: 0; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.78rem; }
+    .qr-box { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 12px; background: #fff; border: 1px dashed var(--border); border-radius: 8px; margin-bottom: 10px; }
 
     .chat-fab { position: fixed; right: 18px; bottom: 16px; z-index: 45; background: #fff; border: 1px solid var(--border); border-radius: 999px; padding: 9px 16px; font-weight: 700; color: var(--blue); box-shadow: 0 6px 18px rgba(15,23,42,0.12); cursor: pointer; }
 
@@ -206,6 +210,7 @@
             </div>
           </div>
           <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button class="btn btn-blue" onclick="openAddEmployeeDrawer()">+ Dodaj pracownika</button>
             <button class="btn btn-primary" onclick="openAddDrawer()">+ Dodaj wpis</button>
             <button class="btn" onclick="loadMonth()">Odśwież</button>
             <button class="btn" onclick="exportCSV()">Pobierz CSV</button>
@@ -261,48 +266,7 @@
 
     function isAdminAuthenticated() { return Boolean(creds.login && creds.haslo); }
     function goTodayMonth() { document.getElementById('month-picker').value = new Date().toISOString().slice(0, 7); syncMonthLabel(); expandedId = null; loadMonth(); }
-    function syncMonthLabel() { const v = document.getElementById('month-picker').value || '2026-12'; const [y, m] = v.split('-').map(Number); document.getElementById('month-label').textContent = `${monthsPl[(m || 1) - 1]} ${y}`; }
-    function shiftMonth(d) { const inp = document.getElementById('month-picker'); const [y, m] = inp.value.split('-').map(Number); const dt = new Date(y, m - 1 + d, 1); inp.value = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}`; syncMonthLabel(); expandedId = null; loadMonth(); }
-
-    document.getElementById('month-picker').value = new Date().toISOString().slice(0, 7);
-    syncMonthLabel();
-
-    function switchView(v) {
-      const qr = v === 'qr';
-      document.getElementById('view-qr').classList.toggle('hidden', !qr);
-      document.getElementById('view-admin').classList.toggle('hidden', qr);
-      document.getElementById('nav-qr').classList.toggle('active', qr);
-      document.getElementById('nav-admin').classList.toggle('active', !qr);
-      if (qr) startQr(); else stopQr();
-    }
-
-    async function startQr() {
-      if (scanner) return;
-      try {
-        scanner = new Html5Qrcode('reader');
-        await scanner.start({ facingMode: 'environment' }, { fps: 10, qrbox: 230 }, async txt => {
-          if (qrLock) return;
-          qrLock = true;
-          try {
-            const r = await fetch(API_URL, { method: 'POST', body: JSON.stringify({ action: 'scan', token: txt.trim() }) });
-            const d = await r.json();
-            setQrMsg(d.ok ? `${d.imie} — ${d.typ}` : (d.error || 'Błąd'), !d.ok);
-          } catch { setQrMsg('Błąd połączenia', true); }
-          setTimeout(() => qrLock = false, 2500);
-        });
-      } catch { setQrMsg('Brak dostępu do kamery', true); }
-    }
-    async function stopQr() { if (!scanner) return; try { await scanner.stop(); await scanner.clear(); } catch {} scanner = null; }
-    function setQrMsg(t, err) { const el = document.getElementById('qr-msg'); el.textContent = t; el.className = 'msg ' + (err ? 'msg-err' : 'msg-ok'); }
-
-    async function loginAdmin() {
-      creds.login = document.getElementById('adm-login').value.trim();
-      creds.haslo = document.getElementById('adm-pass').value;
-      const ok = await loadMonth();
-      if (ok) {
-        document.getElementById('login-box').classList.add('hidden');
-        document.getElementById('cockpit').classList.remove('hidden');
-        document.getElementById('user-chip').textContent = `Admin: ${creds.login}`;
+    function syncMonthLabel() { const v = document.getElementById('month-picker').value || '2026-12'; const [y, m] = v.split('-').map(Number); document.getElementById('month-label').textContent = `${monthsPl[(m || 1) - 1]} ${y}`; } function shiftMonth(d) { const inp = document.getElementById('month-picker'); const [y, m] = inp.value.split('-').map(Number); const dt = new Date(y, m - 1 + d, 1); inp.value = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}`; syncMonthLabel(); expandedId = null; loadMonth(); }  document.getElementById('month-picker').value = new Date().toISOString().slice(0, 7); syncMonthLabel();  function switchView(v) { const qr = v === 'qr'; document.getElementById('view-qr').classList.toggle('hidden', !qr); document.getElementById('view-admin').classList.toggle('hidden', qr); document.getElementById('nav-qr').classList.toggle('active', qr); document.getElementById('nav-admin').classList.toggle('active', !qr); if (qr) startQr(); else stopQr(); }  async function startQr() { if (scanner) return; try { scanner = new Html5Qrcode('reader'); await scanner.start({ facingMode: 'environment' }, { fps: 10, qrbox: 230 }, async txt => { if (qrLock) return; qrLock = true; try { const r = await fetch(API_URL, { method: 'POST', body: JSON.stringify({ action: 'scan', token: txt.trim() }) }); const d = await r.json(); setQrMsg(d.ok ? `${d.imie} — ${d.typ}` : (d.error \vert{}\vert{} 'Błąd'), !d.ok); } catch { setQrMsg('Błąd połączenia', true); } setTimeout(() => qrLock = false, 2500); }); } catch { setQrMsg('Brak dostępu do kamery', true); } } async function stopQr() { if (!scanner) return; try { await scanner.stop(); await scanner.clear(); } catch {} scanner = null; } function setQrMsg(t, err) { const el = document.getElementById('qr-msg'); el.textContent = t; el.className = 'msg ' + (err ? 'msg-err' : 'msg-ok'); }  async function loginAdmin() { creds.login = document.getElementById('adm-login').value.trim(); creds.haslo = document.getElementById('adm-pass').value; const ok = await loadMonth(); if (ok) { document.getElementById('login-box').classList.add('hidden'); document.getElementById('cockpit').classList.remove('hidden'); document.getElementById('user-chip').textContent = `Admin: ${creds.login}`;
       } else {
         const m = document.getElementById('login-msg');
         m.textContent = 'Błędny login lub hasło.';
@@ -391,7 +355,7 @@
           return { day, minutes: p.minutes, err: missingLogout ? 1 : 0, logs: p.sorted };
         });
         const h = Math.floor(totalMin / 60), min = Math.round(totalMin % 60);
-        return { ...m, dayRows, minutes: totalMin, err: totalErr, dni: m.days.size, godzNum: Number((totalMin / 60).toFixed(2)), label: `${h}h ${min}min` };
+        return { ...m, dayRows, minutes: totalMin, err: totalErr, dni: m.days.size, godzNum: Number((totalMin / 60).toFixed(2)), label: `${h}h${min}min` };
       }).sort((a, b) => a.imie.localeCompare(b.imie, 'pl'));
     }
 
@@ -431,7 +395,7 @@
         if (info) {
           const h = Math.floor(info.minutes / 60), min = Math.round(info.minutes % 60);
           cls += info.err ? ' err' : ' ok';
-          val = info.err ? 'Brak wyj.' : `${h}h ${min}m`;
+          val = info.err ? 'Brak wyj.' : `${h}h${min}m`;
         }
         if (adminOk) cls += ' admin-click';
         const clickAttr = adminOk ? `onclick="event.stopPropagation();openDayRangeDrawer('${emp.id}','${key}')"` : '';
@@ -440,8 +404,8 @@
       const list = emp.dayRows.length
         ? emp.dayRows.map(d => {
             const h = Math.floor(d.minutes / 60), min = Math.round(d.minutes % 60);
-            const times = d.logs.map(l => `${l.typ} ${(String(l.timestamp).split(' ')[1]||'').slice(0,5)}`).join(' · ');
-            return `<div class="day-log"><div><strong>${d.day}</strong> <span style="color:var(--muted);margin-left:8px;">${times}</span> ${d.err ? '<span class="badge badge-err">Brak wyjścia</span>' : ''}</div><div style="display:flex;align-items:center;gap:8px;"><strong>${h}h ${min}min</strong>${adminOk ? `<button class="btn btn-sm" onclick="event.stopPropagation();openDayRangeDrawer('${emp.id}','${d.day}')">Od–Do</button>` : ''}</div></div>`;
+            const times = d.logs.map(l => `${l.typ}${(String(l.timestamp).split(' ')[1]||'').slice(0,5)}`).join(' · ');
+            return `<div class="day-log"><div><strong>${d.day}</strong> <span style="color:var(--muted);margin-left:8px;">${times}</span>${d.err ? '<span class="badge badge-err">Brak wyjścia</span>' : ''}</div><div style="display:flex;align-items:center;gap:8px;"><strong>${h}h ${min}min</strong>${adminOk ? `<button class="btn btn-sm" onclick="event.stopPropagation();openDayRangeDrawer('${emp.id}','${d.day}')">Od–Do</button>` : ''}</div></div>`;
           }).join('')
         : '<div style="color:var(--muted);">Brak wpisów w wybranym miesiącu.</div>';
       return `<div class="cal-panel"><div class="cal-top"><strong>${emp.imie} — kalendarz pracy (${monthStr}) · Suma: ${emp.label}</strong>${adminOk ? `<button class="btn btn-sm" onclick="event.stopPropagation();openEmpDrawer('${emp.id}')">Edytuj wpisy</button>` : ''}</div><div class="cal-grid">${dows}${blanks}${cells}</div>${list}</div>`;
@@ -460,13 +424,124 @@
           <td>${r.err ? `<span class="err-icon">!</span>` : '—'}</td>
           <td>${adminOk ? `<button class="btn btn-sm" onclick="event.stopPropagation();openEmpDrawer('${r.id}')">Korekta</button>` : '—'}</td>
         </tr>`;
-        const detailRow = expandedId === r.id ? `<tr><td colspan="5" style="padding:0;">${renderCalendarHtml(r, monthStr)}</td></tr>` : '';
-        return mainRow + detailRow;
-      }).join('') || '<tr><td colspan="5" style="text-align:center;padding:24px;color:var(--muted);">Brak danych.</td></tr>';
+        const detailRow = expandedId === r.id ? `<tr><td colspan="5" style="padding:0;">${renderCalendarHtml(r, monthStr)}</td></tr>` : ''; return mainRow + detailRow; }).join('') \vert{}\vert{} '<tr><td colspan="5" style="text-align:center;padding:24px;color:var(--muted);">Brak danych.</td></tr>'; }  function toggleExpand(id) { expandedId = expandedId === id ? null : id; renderAll(); } function closeDrawer() { document.getElementById('drawer-bg').classList.add('hidden'); }  /* DODAWANIE PRACOWNIKA + TOKEN + QR */ function generateTokenValue() { const name = (document.getElementById('emp-name')?.value \vert{}\vert{} 'RCP').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6) \vert{}\vert{} 'RCP'; const rand = Math.random().toString(36).slice(2, 8).toUpperCase(); return `KLONN-${name}-${rand}`; }  function renderQrPreview(token) { const host = document.getElementById('emp-qr-preview'); if (!host) return; host.innerHTML = ''; if (typeof QRCode !== 'undefined') { new QRCode(host, { text: token \vert{}\vert{} 'KLONN-RCP', width: 148, height: 148 }); } }  function refreshTokenAndQr() { const inp = document.getElementById('emp-token'); if (!inp) return; inp.value = generateTokenValue(); renderQrPreview(inp.value); }  function downloadQrPng() { const token = document.getElementById('emp-token')?.value \vert{}\vert{} 'KLONN-QR'; const canvas = document.querySelector('#emp-qr-preview canvas'); const img = document.querySelector('#emp-qr-preview img'); const href = canvas ? canvas.toDataURL('image/png') : (img ? img.src : ''); if (!href) return; const a = document.createElement('a'); a.href = href; a.download = `${token}.png`;
+      a.click();
     }
 
-    function toggleExpand(id) { expandedId = expandedId === id ? null : id; renderAll(); }
-    function closeDrawer() { document.getElementById('drawer-bg').classList.add('hidden'); }
+    function openAddEmployeeDrawer() {
+      if (!isAdminAuthenticated()) return;
+      const today = new Date().toISOString().slice(0, 10);
+      const initialToken = generateTokenValue();
+      document.getElementById('drawer-title').textContent = 'Nowy pracownik — zatrudnienie';
+      document.getElementById('drawer-body').innerHTML = `
+        <div class="log-card">
+          <label for="emp-name">Imię i nazwisko *</label>
+          <input id="emp-name" placeholder="np. Jan Kowalski" oninput="renderQrPreview(document.getElementById('emp-token').value)" />
+
+          <div class="row2">
+            <div>
+              <label for="emp-role">Tag ze stanowiskiem *</label>
+              <select id="emp-role">
+                <option value="kuchnia">kuchnia</option>
+                <option value="sala">sala</option>
+                <option value="zmywak">zmywak</option>
+                <option value="manager">manager</option>
+              </select>
+            </div>
+            <div>
+              <label for="emp-rate">Stawka godzinowa (zł/h)</label>
+              <input id="emp-rate" type="number" step="0.5" min="0" placeholder="np. 35" />
+            </div>
+          </div>
+
+          <div class="row2">
+            <div>
+              <label for="emp-contract">Forma zatrudnienia</label>
+              <select id="emp-contract">
+                <option value="Umowa zlecenie">Umowa zlecenie</option>
+                <option value="Umowa o pracę">Umowa o pracę</option>
+                <option value="Umowa o dzieło">Umowa o dzieło</option>
+                <option value="B2B">B2B</option>
+              </select>
+            </div>
+            <div>
+              <label for="emp-start">Od kiedy zatrudnienie (umowa)</label>
+              <input id="emp-start" type="date" value="${today}" />
+            </div>
+          </div>
+
+          <div class="row2">
+            <div>
+              <label for="emp-sanepid">Sanepid (nr / ważność)</label>
+              <input id="emp-sanepid" placeholder="np. ważny do 2028-05" />
+            </div>
+            <div>
+              <label for="emp-medical">Badania lekarskie (ważność)</label>
+              <input id="emp-medical" type="date" />
+            </div>
+          </div>
+
+          <label for="emp-token">Token QR (do skanowania Wejście / Wyjście)</label>
+          <div class="token-row">
+            <input id="emp-token" value="${initialToken}" oninput="renderQrPreview(this.value)" />
+            <button type="button" class="btn btn-sm" onclick="refreshTokenAndQr()">Nowy</button>
+          </div>
+
+          <div class="qr-box">
+            <div id="emp-qr-preview"></div>
+            <button type="button" class="btn btn-sm" onclick="downloadQrPng()">Pobierz QR (PNG)</button>
+          </div>
+
+          <button class="btn btn-primary" style="width:100%;" onclick="saveNewEmployee()">Zapisz pracownika</button>
+          <div id="emp-msg" class="msg msg-err hidden"></div>
+        </div>`;
+      document.getElementById('drawer-bg').classList.remove('hidden');
+      renderQrPreview(initialToken);
+    }
+
+    async function saveNewEmployee() {
+      const imie = document.getElementById('emp-name').value.trim();
+      const stanowisko = document.getElementById('emp-role').value;
+      const stawka = document.getElementById('emp-rate').value.trim();
+      const forma_zatrudnienia = document.getElementById('emp-contract').value;
+      const data_umowy = document.getElementById('emp-start').value;
+      const sanepid = document.getElementById('emp-sanepid').value.trim();
+      const badania_lekarskie = document.getElementById('emp-medical').value;
+      const token = document.getElementById('emp-token').value.trim();
+      const msg = document.getElementById('emp-msg');
+
+      if (!imie || !token) {
+        msg.textContent = 'Podaj imię i nazwisko oraz token QR.';
+        msg.classList.remove('hidden');
+        return;
+      }
+
+      const id = 'EMP-' + Date.now().toString(36).toUpperCase();
+      try {
+        const r = await fetch(API_URL, {
+          method: 'POST',
+          body: JSON.stringify({
+            action: 'admin_add_employee',
+            login: creds.login,
+            haslo: creds.haslo,
+            employee: { id, imie, stanowisko, token, stawka, forma_zatrudnienia, data_umowy, sanepid, badania_lekarskie }
+          })
+        });
+        const d = await r.json();
+        if (!d.ok) {
+          msg.textContent = d.error || 'Nie udało się zapisać pracownika.';
+          msg.classList.remove('hidden');
+          return;
+        }
+        employees.push({ id, imie, stanowisko });
+        computeSummary();
+        renderAll();
+        closeDrawer();
+      } catch {
+        msg.textContent = 'Błąd połączenia z serwerem.';
+        msg.classList.remove('hidden');
+      }
+    }
 
     function openDayRangeDrawer(empId, dayKey) {
       if (!isAdminAuthenticated()) return;
@@ -478,7 +553,7 @@
       const firstOut = dayInfo?.logs.find(l => l.typ === 'WYJSCIE');
       const defFrom = firstIn ? (String(firstIn.timestamp).split(' ')[1] || '12:00').slice(0, 5) : '12:00';
       const defTo = firstOut ? (String(firstOut.timestamp).split(' ')[1] || '20:00').slice(0, 5) : '20:00';
-      document.getElementById('drawer-title').textContent = `${emp.imie} — ${dayKey}`;
+      document.getElementById('drawer-title').textContent = `${emp.imie} —${dayKey}`;
       document.getElementById('drawer-body').innerHTML = `
         <div class="log-card">
           <div style="font-size:0.8rem;color:var(--muted);margin-bottom:8px;">Jeden dzień = <strong>1 WEJŚCIE i 1 WYJŚCIE</strong>.${existingCount ? `<br><span style="color:var(--red);">Zapisanie zastąpi obecne wpisy (${existingCount}) z tego dnia.</span>` : ''}</div>
@@ -517,7 +592,7 @@
 
     async function clearDayEntries(empId, dayKey) {
       const emp = summary.find(x => x.id === empId);
-      if (!emp || !confirm(`Usunąć wszystkie wpisy pracownika ${emp.imie} z dnia ${dayKey}?`)) return;
+      if (!emp || !confirm(`Usunąć wszystkie wpisy pracownika ${emp.imie} z dnia${dayKey}?`)) return;
       const dayLogs = emp.logs.filter(l => String(l.data || '').slice(0, 10) === dayKey && l.row).sort((a, b) => Number(b.row) - Number(a.row));
       for (const l of dayLogs) await fetch(API_URL, { method: 'POST', body: JSON.stringify({ action: 'admin_delete', login: creds.login, haslo: creds.haslo, row: l.row }) });
       closeDrawer();
@@ -527,67 +602,4 @@
     function openAddDrawer() {
       if (!isAdminAuthenticated()) return;
       const today = new Date().toISOString().slice(0, 10);
-      const opts = employees.map(e => `<option value="${e.id}">${e.imie} (${e.stanowisko})</option>`).join('');
-      document.getElementById('drawer-title').textContent = 'Dodaj wpis ręczny';
-      document.getElementById('drawer-body').innerHTML = `
-        <div class="log-card">
-          <label>Pracownik</label><select id="add-emp">${opts}</select>
-          <div class="row2"><div><label>Data</label><input id="add-day" type="date" value="${today}" /></div><div><label>Godzina</label><input id="add-time" type="time" value="12:00" /></div></div>
-          <label>Typ</label><select id="add-typ"><option value="WEJSCIE">WEJSCIE</option><option value="WYJSCIE">WYJSCIE</option></select>
-          <label>Uwagi</label><input id="add-note" value="Korekta admina" />
-          <button class="btn btn-primary" style="width:100%;" onclick="saveAddEntry()">Zapisz wpis</button>
-        </div>`;
-      document.getElementById('drawer-bg').classList.remove('hidden');
-    }
-
-    async function saveAddEntry() {
-      const empId = document.getElementById('add-emp').value;
-      const emp = employees.find(e => String(e.id) === String(empId));
-      if (!emp) return;
-      await fetch(API_URL, { method: 'POST', body: JSON.stringify({ action: 'admin_add', login: creds.login, haslo: creds.haslo, id: emp.id, imie: emp.imie, stanowisko: emp.stanowisko, typ: document.getElementById('add-typ').value, data: document.getElementById('add-day').value, godzina: document.getElementById('add-time').value, uwagi: document.getElementById('add-note').value.trim() || 'Korekta admina' }) });
-      closeDrawer();
-      loadMonth();
-    }
-
-    function openEmpDrawer(empId) {
-      if (!isAdminAuthenticated()) return;
-      const emp = summary.find(x => x.id === empId);
-      if (!emp) return;
-      document.getElementById('drawer-title').textContent = `${emp.imie} — edycja wpisów`;
-      const items = emp.logs.map(l => {
-        const hhmm = (String(l.timestamp).split(' ')[1] || '12:00').slice(0, 5);
-        return `<div class="log-card">
-          <div style="font-weight:700;margin-bottom:6px;">Wiersz #${l.row || '?'} — ${l.data}</div>
-          <div class="row2"><div><label>Typ</label><select id="upd-t-${l.row}"><option value="WEJSCIE" ${l.typ==='WEJSCIE'?'selected':''}>WEJSCIE</option><option value="WYJSCIE" ${l.typ==='WYJSCIE'?'selected':''}>WYJSCIE</option></select></div><div><label>Godzina</label><input id="upd-h-${l.row}" type="time" value="${hhmm}" /></div></div>
-          <div style="display:flex;gap:8px;"><button class="btn btn-blue btn-sm" onclick="saveUpdate(${l.row},'${l.data}')">Aktualizuj</button><button class="btn btn-danger btn-sm" onclick="deleteEntry(${l.row})">Usuń</button></div>
-        </div>`;
-      }).join('') || '<div style="color:var(--muted);">Brak wpisów do edycji.</div>';
-      document.getElementById('drawer-body').innerHTML = items;
-      document.getElementById('drawer-bg').classList.remove('hidden');
-    }
-
-    async function saveUpdate(row, data) {
-      await fetch(API_URL, { method: 'POST', body: JSON.stringify({ action: 'admin_update', login: creds.login, haslo: creds.haslo, row, data, typ: document.getElementById(`upd-t-${row}`).value, godzina: document.getElementById(`upd-h-${row}`).value, uwagi: 'Edycja admina' }) });
-      closeDrawer();
-      loadMonth();
-    }
-
-    async function deleteEntry(row) {
-      if (!confirm(`Usunąć wpis #${row}?`)) return;
-      await fetch(API_URL, { method: 'POST', body: JSON.stringify({ action: 'admin_delete', login: creds.login, haslo: creds.haslo, row }) });
-      closeDrawer();
-      loadMonth();
-    }
-
-    function exportCSV() {
-      const rows = getFiltered();
-      const csv = ['Imię i nazwisko;Stanowisko;Dni;Godziny;Czas;Błędy'].concat(rows.map(r => `${r.imie};${r.stanowisko};${r.dni};${r.godzNum};${r.label};${r.err}`)).join('\n');
-      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = `KLONN_raport_${document.getElementById('month-picker').value}.csv`;
-      a.click();
-    }
-  </script>
-</body>
-</html>
+      const opts = employees.map(e => `<option value="${e.id}">${e.im
