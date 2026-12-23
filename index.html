@@ -6,7 +6,6 @@
   <meta name="theme-color" content="#ffffff" />
   <title>KLONN — Raporty i Ewidencja czasu pracy</title>
   <script src="https://unpkg.com/html5-qrcode"></script>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <style>
     :root {
       --bg: #f1f5f9;
@@ -234,8 +233,6 @@
             <tbody id="tbody"></tbody>
           </table>
         </div>
-
-        <div class="card" style="margin-top:14px;"><canvas id="chart" height="90"></canvas></div>
       </main>
     </div>
   </section>
@@ -259,7 +256,6 @@
     let creds = { login: '', haslo: '' };
     let employees = [], logs = [], summary = [];
     let sectionFilter = 'ALL', rangeMode = 'month', subtab = 'ewid', expandedId = null;
-    let chart = null;
 
     const monthsPl = ['Styczeń','Luty','Marzec','Kwiecień','Maj','Czerwiec','Lipiec','Sierpień','Wrzesień','Październik','Listopad','Grudzień'];
 
@@ -467,15 +463,9 @@
         const detailRow = expandedId === r.id ? `<tr><td colspan="5" style="padding:0;">${renderCalendarHtml(r, monthStr)}</td></tr>` : '';
         return mainRow + detailRow;
       }).join('') || '<tr><td colspan="5" style="text-align:center;padding:24px;color:var(--muted);">Brak danych.</td></tr>';
-      renderChart(rows);
     }
 
     function toggleExpand(id) { expandedId = expandedId === id ? null : id; renderAll(); }
-    function renderChart(rows) {
-      const ctx = document.getElementById('chart');
-      if (chart) chart.destroy();
-      chart = new Chart(ctx, { type: 'bar', data: { labels: rows.map(r => r.imie), datasets: [{ label: 'Godziny', data: rows.map(r => r.godzNum), backgroundColor: rows.map(r => r.err ? '#dc2626' : '#22b573'), borderRadius: 5 }] }, options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } } });
-    }
     function closeDrawer() { document.getElementById('drawer-bg').classList.add('hidden'); }
 
     function openDayRangeDrawer(empId, dayKey) {
