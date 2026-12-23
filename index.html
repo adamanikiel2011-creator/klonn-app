@@ -9,7 +9,7 @@
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <style>
     :root {
-      --bg: #eef2f7;
+      --bg: #f1f5f9;
       --surface: #ffffff;
       --subtle: #f8fafc;
       --border: #dde3ec;
@@ -27,7 +27,7 @@
     * { box-sizing: border-box; font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     body { margin: 0; background: var(--bg); color: var(--text); font-size: 13px; }
 
-    /* TOPBAR */
+    /* TOPBAR (inEwi style) */
     .topbar {
       background: var(--surface);
       border-bottom: 1px solid var(--border);
@@ -41,12 +41,12 @@
       z-index: 40;
     }
     .brand-wrap { display: flex; align-items: center; gap: 22px; }
-    .brand { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 1.05rem; letter-spacing: 0.04em; }
-    .brand-badge { background: var(--green); color: #fff; font-size: 0.7rem; padding: 2px 6px; border-radius: 5px; }
-    .top-nav { display: flex; gap: 4px; }
+    .brand { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 1.05rem; letter-spacing: 0.04em; color: var(--text); }
+    .brand-badge { background: var(--green); color: #fff; font-size: 0.68rem; padding: 2px 7px; border-radius: 5px; }
+    .top-nav { display: flex; gap: 4px; flex-wrap: wrap; }
     .top-btn {
       border: none; background: transparent; color: var(--muted);
-      padding: 7px 12px; border-radius: 7px; font-weight: 600; cursor: pointer;
+      padding: 7px 12px; border-radius: 7px; font-weight: 600; font-size: 0.84rem; cursor: pointer;
     }
     .top-btn:hover { background: var(--subtle); color: var(--text); }
     .top-btn.active { background: var(--blue-soft); color: var(--blue); }
@@ -64,9 +64,9 @@
     /* LOGIN */
     .login-card { max-width: 380px; margin: 56px auto; }
     label { display: block; font-size: 0.78rem; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
-    input, select {
+    input, select, textarea {
       width: 100%; padding: 8px 10px; border: 1px solid var(--border);
-      border-radius: 7px; background: var(--surface); color: var(--text); margin-bottom: 10px;
+      border-radius: 7px; background: var(--surface); color: var(--text); margin-bottom: 10px; font-size: 0.84rem;
     }
 
     /* SHELL */
@@ -483,59 +483,58 @@
       } catch { return false; }
     }
 
-    
-function normalizeTyp(t) {
-  const s = String(t || '').trim().toUpperCase().replace('Ś', 'S');
-  if (s.startsWith('WEJ')) return 'WEJSCIE';
-  if (s.startsWith('WYJ')) return 'WYJSCIE';
-  return s;
-}
-
-function parseTs(raw, fallbackDay) {
-  if (raw instanceof Date && !Number.isNaN(raw.getTime())) return raw.getTime();
-  const s = String(raw || '').trim();
-  if (!s) return NaN;
-  const isoTry = Date.parse(s.replace(' ', 'T'));
-  if (!Number.isNaN(isoTry)) return isoTry;
-  const m = s.match(/^(\d{2})[./-](\d{2})[./-](\d{4})(?:[ T](\d{2}:\d{2}(?::\d{2})?))?$/);
-  if (m) {
-    const t = m[4] || '00:00:00';
-    return Date.parse(`${m[3]}-${m[2]}-${m[1]}T${t}`);
-  }
-  if (fallbackDay && /^\d{1,2}:\d{2}/.test(s)) {
-    return Date.parse(`${fallbackDay}T${s.length === 5 ? s + ':00' : s}`);
-  }
-  return NaN;
-}
-
-function pairMinutes(list) {
-  const sorted = [...list]
-    .map(l => {
-      const typ = normalizeTyp(l.typ);
-      const day = String(l.data || '').slice(0, 10);
-      const ts = parseTs(l.timestamp, day);
-      return { ...l, typ, data: day, ts };
-    })
-    .filter(l => !Number.isNaN(l.ts))
-    .sort((a, b) => a.ts - b.ts);
-
-  let openTs = null, minutes = 0, err = 0;
-  for (const l of sorted) {
-    if (l.typ === 'WEJSCIE') {
-      if (openTs !== null) err++;
-      openTs = l.ts;
-    } else if (l.typ === 'WYJSCIE') {
-      if (openTs !== null && l.ts >= openTs) {
-        minutes += (l.ts - openTs) / 60000;
-        openTs = null;
-      } else {
-        err++;
-      }
+    function normalizeTyp(t) {
+      const s = String(t || '').trim().toUpperCase().replace('Ś', 'S');
+      if (s.startsWith('WEJ')) return 'WEJSCIE';
+      if (s.startsWith('WYJ')) return 'WYJSCIE';
+      return s;
     }
-  }
-  if (openTs !== null) err++;
-  return { minutes, err, sorted };
-}
+
+    function parseTs(raw, fallbackDay) {
+      if (raw instanceof Date && !Number.isNaN(raw.getTime())) return raw.getTime();
+      const s = String(raw || '').trim();
+      if (!s) return NaN;
+      const isoTry = Date.parse(s.replace(' ', 'T'));
+      if (!Number.isNaN(isoTry)) return isoTry;
+      const m = s.match(/^(\d{2})[./-](\d{2})[./-](\d{4})(?:[ T](\d{2}:\d{2}(?::\d{2})?))?$/);
+      if (m) {
+        const t = m[4] || '00:00:00';
+        return Date.parse(`${m[3]}-${m[2]}-${m[1]}T${t}`);
+      }
+      if (fallbackDay && /^\d{1,2}:\d{2}/.test(s)) {
+        return Date.parse(`${fallbackDay}T${s.length === 5 ? s + ':00' : s}`);
+      }
+      return NaN;
+    }
+
+    function pairMinutes(list) {
+      const sorted = [...list]
+        .map(l => {
+          const typ = normalizeTyp(l.typ);
+          const day = String(l.data || '').slice(0, 10);
+          const ts = parseTs(l.timestamp, day);
+          return { ...l, typ, data: day, ts };
+        })
+        .filter(l => !Number.isNaN(l.ts))
+        .sort((a, b) => a.ts - b.ts);
+
+      let openTs = null, minutes = 0, err = 0;
+      for (const l of sorted) {
+        if (l.typ === 'WEJSCIE') {
+          if (openTs !== null) err++;
+          openTs = l.ts;
+        } else if (l.typ === 'WYJSCIE') {
+          if (openTs !== null && l.ts >= openTs) {
+            minutes += (l.ts - openTs) / 60000;
+            openTs = null;
+          } else {
+            err++;
+          }
+        }
+      }
+      if (openTs !== null) err++;
+      return { minutes, err, sorted };
+    }
 
     function computeSummary() {
       const map = {};
@@ -703,6 +702,10 @@ function pairMinutes(list) {
       });
     }
 
+    function closeDrawer() {
+      document.getElementById('drawer-bg').classList.add('hidden');
+    }
+
     function openDayRangeDrawer(empId, dayKey) {
       if (!isAdminAuthenticated()) return;
       const emp = summary.find(x => x.id === empId);
@@ -711,157 +714,134 @@ function pairMinutes(list) {
       document.getElementById('drawer-title').textContent = `${emp.imie} — ${dayKey}`;
       document.getElementById('drawer-body').innerHTML = `
         <div class="log-card">
-          <div style="font-size:0.8rem;color:var(--muted);margin-bottom:8px;">Dodaj czas pracy dla dnia <strong>${dayKey}</strong> (zapisze WEJSCIE i WYJSCIE).</div>
+          <div style="font-size:0.8rem;color:var(--muted);margin-bottom:8px;">Dodaj czas pracy dla dnia <strong>${dayKey}</strong>:</div>
           <div class="row2">
-            <div><label>Od (wejście)</label><input id="rng-from" type="time" value="09:00" /></div>
-            <div><label>Do (wyjście)</label><input id="rng-to" type="time" value="17:00" /></div>
+            <div><label>Od (WEJŚCIE)</label><input id="dr-from" type="time" value="12:00" /></div>
+            <div><label>Do (WYJŚCIE)</label><input id="dr-to" type="time" value="20:00" /></div>
           </div>
-          <label style="display:flex;align-items:center;gap:6px;cursor:pointer;">
-            <input id="rng-overnight" type="checkbox" style="width:auto;margin:0;" />
-            Zmiana nocna (wyjście następnego dnia)
-          </label>
-          <label style="margin-top:8px;">Uwagi / powód</label>
-          <input id="rng-note" placeholder="np. wpis ręczny admina" />
-          <button class="btn btn-primary" style="width:100%;" onclick="saveDayRange('${emp.id}','${dayKey}')">Zapisz godziny od–do</button>
-        </div>
-      `;
+          <label>Uwagi</label>
+          <input id="dr-note" value="Korekta admina" />
+          <button class="btn btn-primary" style="width:100%;" onclick="saveDayRange('${emp.id}','${dayKey}')">Zapisz zmianę</button>
+          <div id="dr-msg" class="msg msg-err hidden"></div>
+        </div>`;
       document.getElementById('drawer-bg').classList.remove('hidden');
-    }
-
-    function addDaysToDateStr(dateStr, deltaDays) {
-      const [y, m, d] = dateStr.split('-').map(Number);
-      const dt = new Date(Date.UTC(y, m - 1, d + deltaDays));
-      return dt.toISOString().slice(0, 10);
     }
 
     async function saveDayRange(empId, dayKey) {
-      if (!isAdminAuthenticated()) return;
       const emp = summary.find(x => x.id === empId);
       if (!emp) return;
+      const from = document.getElementById('dr-from').value;
+      const to = document.getElementById('dr-to').value;
+      const uwagi = document.getElementById('dr-note').value.trim() || 'Korekta admina';
+      if (!from || !to) return;
 
-      const fromTime = document.getElementById('rng-from').value;
-      const toTime = document.getElementById('rng-to').value;
-      const overnight = document.getElementById('rng-overnight').checked;
-      const note = (document.getElementById('rng-note').value || 'Wpis ręczny admina').trim();
-
-      if (!fromTime || !toTime) {
-        alert('Podaj godzinę rozpoczęcia i zakończenia.');
-        return;
+      let endDay = dayKey;
+      if (to < from) {
+        const dt = new Date(dayKey + 'T12:00:00');
+        dt.setDate(dt.getDate() + 1);
+        endDay = dt.toISOString().slice(0, 10);
       }
 
-      const outDate = overnight || toTime <= fromTime ? addDaysToDateStr(dayKey, 1) : dayKey;
-
-      const base = {
-        action: 'admin_add',
-        login: creds.login,
-        haslo: creds.haslo,
-        id: emp.id,
-        imie: emp.imie,
-        stanowisko: emp.stanowisko,
-        uwagi: note
-      };
-
-      const r1 = await fetch(API_URL, {
-        method: 'POST',
-        body: JSON.stringify({ ...base, typ: 'WEJSCIE', data: dayKey, godzina: fromTime })
-      });
-      const d1 = await r1.json();
-      if (!d1.ok) return alert(d1.error || 'Błąd zapisu wejścia');
-
-      const r2 = await fetch(API_URL, {
-        method: 'POST',
-        body: JSON.stringify({ ...base, typ: 'WYJSCIE', data: outDate, godzina: toTime })
-      });
-      const d2 = await r2.json();
-      if (!d2.ok) return alert(d2.error || 'Błąd zapisu wyjścia');
-
-      expandedId = emp.id;
-      closeDrawer();
-      await loadMonth();
-    }
-
-    function openEmpDrawer(id) {
-      if (!isAdminAuthenticated()) return;
-      const emp = summary.find(x => x.id === id);
-      if (!emp) return;
-      document.getElementById('drawer-title').textContent = `${emp.imie} — korekta`;
-      document.getElementById('drawer-body').innerHTML = emp.logs.slice().reverse().map(l => {
-        const tm = (l.timestamp.split(' ')[1] || '00:00').slice(0, 5);
-        return `<div class="log-card">
-          <div class="row2">
-            <div><label>Typ</label><select id="t-${l.row}"><option value="WEJSCIE" ${l.typ==='WEJSCIE'?'selected':''}>WEJSCIE</option><option value="WYJSCIE" ${l.typ==='WYJSCIE'?'selected':''}>WYJSCIE</option></select></div>
-            <div><label>Godzina</label><input id="h-${l.row}" type="time" value="${tm}" /></div>
-          </div>
-          <label>Data</label><input id="d-${l.row}" type="date" value="${l.data}" />
-          <label>Uwagi</label><input id="n-${l.row}" value="${(l.uwagi||'').replace(/"/g,'&quot;')}" />
-          <button class="btn btn-blue btn-sm" onclick="saveEdit(${l.row})">Zapisz</button>
-        </div>`;
-      }).join('') || '<p>Brak wpisów.</p>';
-      document.getElementById('drawer-bg').classList.remove('hidden');
+      try {
+        await fetch(API_URL, {
+          method: 'POST',
+          body: JSON.stringify({ action: 'admin_add', login: creds.login, haslo: creds.haslo, id: emp.id, imie: emp.imie, stanowisko: emp.stanowisko, typ: 'WEJSCIE', data: dayKey, godzina: from, uwagi })
+        });
+        await fetch(API_URL, {
+          method: 'POST',
+          body: JSON.stringify({ action: 'admin_add', login: creds.login, haslo: creds.haslo, id: emp.id, imie: emp.imie, stanowisko: emp.stanowisko, typ: 'WYJSCIE', data: endDay, godzina: to, uwagi })
+        });
+        closeDrawer();
+        loadMonth();
+      } catch {
+        const m = document.getElementById('dr-msg');
+        m.textContent = 'Błąd zapisu.';
+        m.classList.remove('hidden');
+      }
     }
 
     function openAddDrawer() {
       if (!isAdminAuthenticated()) return;
       const today = new Date().toISOString().slice(0, 10);
-      const opts = employees.map(e => `<option value="${e.id}" data-imie="${e.imie}" data-stan="${e.stanowisko}">${e.imie}</option>`).join('');
+      const opts = employees.map(e => `<option value="${e.id}">${e.imie} (${e.stanowisko})</option>`).join('');
       document.getElementById('drawer-title').textContent = 'Dodaj wpis ręczny';
       document.getElementById('drawer-body').innerHTML = `
-        <label>Pracownik</label><select id="add-emp">${opts}</select>
-        <div class="row2">
-          <div><label>Typ</label><select id="add-typ"><option value="WEJSCIE">WEJSCIE</option><option value="WYJSCIE">WYJSCIE</option></select></div>
-          <div><label>Godzina</label><input id="add-time" type="time" value="09:00" /></div>
-        </div>
-        <label>Data</label><input id="add-date" type="date" value="${today}" />
-        <label>Uwagi</label><input id="add-note" placeholder="Korekta admina" />
-        <button class="btn btn-primary" style="width:100%;" onclick="saveAdd()">Zapisz wpis</button>
-      `;
+        <div class="log-card">
+          <label>Pracownik</label><select id="add-emp">${opts}</select>
+          <div class="row2">
+            <div><label>Data</label><input id="add-day" type="date" value="${today}" /></div>
+            <div><label>Godzina</label><input id="add-time" type="time" value="12:00" /></div>
+          </div>
+          <label>Typ</label><select id="add-typ"><option value="WEJSCIE">WEJSCIE</option><option value="WYJSCIE">WYJSCIE</option></select>
+          <label>Uwagi</label><input id="add-note" value="Korekta admina" />
+          <button class="btn btn-primary" style="width:100%;" onclick="saveAddEntry()">Zapisz wpis</button>
+        </div>`;
       document.getElementById('drawer-bg').classList.remove('hidden');
     }
 
-    function closeDrawer() { document.getElementById('drawer-bg').classList.add('hidden'); }
-
-    async function saveEdit(row) {
-      if (!isAdminAuthenticated()) return;
-      const res = await fetch(API_URL, {
-        method: 'POST',
-        body: JSON.stringify({
-          action: 'admin_update', login: creds.login, haslo: creds.haslo, row,
-          typ: document.getElementById(`t-${row}`).value,
-          data: document.getElementById(`d-${row}`).value,
-          godzina: document.getElementById(`h-${row}`).value,
-          uwagi: document.getElementById(`n-${row}`).value
-        })
-      });
-      const out = await res.json();
-      if (out.ok) { closeDrawer(); await loadMonth(); } else alert(out.error || 'Błąd');
-    }
-
-    async function saveAdd() {
-      if (!isAdminAuthenticated()) return;
-      const sel = document.getElementById('add-emp');
-      const opt = sel.options[sel.selectedIndex];
-      const res = await fetch(API_URL, {
+    async function saveAddEntry() {
+      const empId = document.getElementById('add-emp').value;
+      const emp = employees.find(e => String(e.id) === String(empId));
+      if (!emp) return;
+      await fetch(API_URL, {
         method: 'POST',
         body: JSON.stringify({
           action: 'admin_add', login: creds.login, haslo: creds.haslo,
-          id: opt.value, imie: opt.dataset.imie, stanowisko: opt.dataset.stan,
+          id: emp.id, imie: emp.imie, stanowisko: emp.stanowisko,
           typ: document.getElementById('add-typ').value,
-          data: document.getElementById('add-date').value,
+          data: document.getElementById('add-day').value,
           godzina: document.getElementById('add-time').value,
-          uwagi: document.getElementById('add-note').value || 'Korekta admina'
+          uwagi: document.getElementById('add-note').value.trim() || 'Korekta admina'
         })
       });
-      const out = await res.json();
-      if (out.ok) { closeDrawer(); await loadMonth(); } else alert(out.error || 'Błąd');
+      closeDrawer();
+      loadMonth();
+    }
+
+    function openEmpDrawer(empId) {
+      if (!isAdminAuthenticated()) return;
+      const emp = summary.find(x => x.id === empId);
+      if (!emp) return;
+      document.getElementById('drawer-title').textContent = `${emp.imie} — edycja wpisów`;
+      const items = emp.logs.map(l => {
+        const hhmm = (String(l.timestamp).split(' ')[1] || '12:00').slice(0, 5);
+        return `<div class="log-card">
+          <div style="font-weight:700;margin-bottom:6px;">Wiersz #${l.row || '?'} — ${l.data}</div>
+          <div class="row2">
+            <div><label>Typ</label><select id="upd-t-${l.row}"><option value="WEJSCIE" ${l.typ==='WEJSCIE'?'selected':''}>WEJSCIE</option><option value="WYJSCIE" ${l.typ==='WYJSCIE'?'selected':''}>WYJSCIE</option></select></div>
+            <div><label>Godzina</label><input id="upd-h-${l.row}" type="time" value="${hhmm}" /></div>
+          </div>
+          <button class="btn btn-blue btn-sm" onclick="saveUpdate(${l.row},'${l.data}')">Aktualizuj</button>
+        </div>`;
+      }).join('') || '<div style="color:var(--muted);">Brak wpisów do edycji.</div>';
+      document.getElementById('drawer-body').innerHTML = items;
+      document.getElementById('drawer-bg').classList.remove('hidden');
+    }
+
+    async function saveUpdate(row, data) {
+      await fetch(API_URL, {
+        method: 'POST',
+        body: JSON.stringify({
+          action: 'admin_update', login: creds.login, haslo: creds.haslo,
+          row, data,
+          typ: document.getElementById(`upd-t-${row}`).value,
+          godzina: document.getElementById(`upd-h-${row}`).value,
+          uwagi: 'Edycja admina'
+        })
+      });
+      closeDrawer();
+      loadMonth();
     }
 
     function exportCSV() {
-      const month = document.getElementById('month-picker').value;
       const rows = getFiltered();
-      const csv = 'Pracownik;Stanowisko;Dni;Czas;Godziny;Bledy\n' + rows.map(r => `${r.imie};${r.stanowisko};${r.dni};${r.label};${String(r.godzNum).replace('.',',')};${r.err}`).join('\n');
+      const csv = ['Imię i nazwisko;Stanowisko;Dni;Godziny;Czas;Błędy']
+        .concat(rows.map(r => `${r.imie};${r.stanowisko};${r.dni};${r.godzNum};${r.label};${r.err}`))
+        .join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
       const a = document.createElement('a');
-      a.href = URL.createObjectURL(new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' }));
-      a.download = `KLONN_${month}.csv`;
+      a.href = URL.createObjectURL(blob);
+      a.download = `KLONN_raport_${document.getElementById('month-picker').value}.csv`;
       a.click();
     }
   </script>
