@@ -27,18 +27,10 @@
     * { box-sizing: border-box; font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     body { margin: 0; background: var(--bg); color: var(--text); font-size: 13px; }
 
-    /* TOPBAR (inEwi style) */
     .topbar {
-      background: var(--surface);
-      border-bottom: 1px solid var(--border);
-      height: 54px;
-      padding: 0 18px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      position: sticky;
-      top: 0;
-      z-index: 40;
+      background: var(--surface); border-bottom: 1px solid var(--border); height: 54px;
+      padding: 0 18px; display: flex; align-items: center; justify-content: space-between;
+      position: sticky; top: 0; z-index: 40;
     }
     .brand-wrap { display: flex; align-items: center; gap: 22px; }
     .brand { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 1.05rem; letter-spacing: 0.04em; color: var(--text); }
@@ -50,10 +42,8 @@
     }
     .top-btn:hover { background: var(--subtle); color: var(--text); }
     .top-btn.active { background: var(--blue-soft); color: var(--blue); }
-
     .hidden { display: none !important; }
 
-    /* QR VIEW */
     .qr-wrap { max-width: 500px; margin: 32px auto; padding: 0 16px; }
     .card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 18px; }
     #reader { width: 100%; border-radius: 8px; overflow: hidden; }
@@ -61,7 +51,6 @@
     .msg-ok { background: var(--green-soft); color: #116b43; }
     .msg-err { background: var(--red-soft); color: #991b1b; }
 
-    /* LOGIN */
     .login-card { max-width: 380px; margin: 56px auto; }
     label { display: block; font-size: 0.78rem; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
     input, select, textarea {
@@ -69,86 +58,46 @@
       border-radius: 7px; background: var(--surface); color: var(--text); margin-bottom: 10px; font-size: 0.84rem;
     }
 
-    /* SHELL */
     .shell { display: grid; grid-template-columns: 235px 1fr; min-height: calc(100vh - 54px); }
-
-    /* SIDEBAR */
-    .sidebar {
-      background: var(--surface);
-      border-right: 1px solid var(--border);
-      padding: 14px 12px;
-    }
+    .sidebar { background: var(--surface); border-right: 1px solid var(--border); padding: 14px 12px; }
     .search-box { margin-bottom: 14px; }
     .search-box input { margin: 0; background: var(--subtle); }
     .sb-group { margin-bottom: 16px; }
-    .sb-head {
-      display: flex; justify-content: space-between; align-items: center;
-      font-size: 0.8rem; font-weight: 700; color: var(--text); margin-bottom: 6px;
-    }
-    .sb-item {
-      display: block; width: 100%; text-align: left; border: none; background: transparent;
-      padding: 6px 8px; border-radius: 6px; color: var(--muted); font-weight: 500; cursor: pointer;
-    }
+    .sb-head { display: flex; justify-content: space-between; align-items: center; font-size: 0.8rem; font-weight: 700; color: var(--text); margin-bottom: 6px; }
+    .sb-item { display: block; width: 100%; text-align: left; border: none; background: transparent; padding: 6px 8px; border-radius: 6px; color: var(--muted); font-weight: 500; cursor: pointer; }
     .sb-item:hover { background: var(--subtle); color: var(--text); }
     .sb-item.active { background: var(--blue-soft); color: var(--blue); font-weight: 700; }
-    .switch-row {
-      display: flex; align-items: center; justify-content: space-between;
-      padding: 7px 4px; font-size: 0.82rem; color: var(--text); cursor: pointer;
-    }
+    .switch-row { display: flex; align-items: center; justify-content: space-between; padding: 7px 4px; font-size: 0.82rem; color: var(--text); cursor: pointer; }
     .switch-row input { width: auto; margin: 0; accent-color: var(--blue); }
-    .status-btn {
-      display: flex; align-items: center; gap: 8px; width: 100%;
-      border: none; background: transparent; padding: 5px 8px; border-radius: 6px;
-      font-size: 0.82rem; color: var(--text); cursor: pointer; text-align: left;
-    }
+    .status-btn { display: flex; align-items: center; gap: 8px; width: 100%; border: none; background: transparent; padding: 5px 8px; border-radius: 6px; font-size: 0.82rem; color: var(--text); cursor: pointer; text-align: left; }
     .status-btn:hover { background: var(--subtle); }
     .status-btn.active { background: var(--blue-soft); color: var(--blue); font-weight: 700; }
     .dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
 
-    /* MAIN */
     .main { padding: 16px 20px 80px; overflow-x: auto; }
-    .page-bar {
-      display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between;
-      gap: 12px; margin-bottom: 10px;
-    }
+    .page-bar { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
     .page-title-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
     .page-title-row h1 { margin: 0; font-size: 1.35rem; font-weight: 700; }
-    .month-pill {
-      display: inline-flex; align-items: center; gap: 6px;
-      background: var(--blue-soft); color: var(--blue); border: 1px solid #c7d9fc;
-      border-radius: 7px; padding: 4px 10px; font-weight: 700;
-    }
-    .month-pill input[type="month"] {
-      border: none; background: transparent; color: var(--blue); font-weight: 700;
-      width: auto; margin: 0; padding: 0; cursor: pointer;
-    }
-    .btn {
-      border: 1px solid var(--border); background: var(--surface); color: var(--text);
-      padding: 6px 12px; border-radius: 7px; font-weight: 600; font-size: 0.82rem; cursor: pointer;
-    }
+    .month-pill { display: inline-flex; align-items: center; gap: 6px; background: var(--blue-soft); color: var(--blue); border: 1px solid #c7d9fc; border-radius: 7px; padding: 4px 10px; font-weight: 700; }
+    .month-pill input[type="month"] { border: none; background: transparent; color: var(--blue); font-weight: 700; width: auto; margin: 0; padding: 0; cursor: pointer; }
+    .btn { border: 1px solid var(--border); background: var(--surface); color: var(--text); padding: 6px 12px; border-radius: 7px; font-weight: 600; font-size: 0.82rem; cursor: pointer; }
     .btn:hover { background: var(--subtle); }
     .btn-primary { background: var(--green); color: #fff; border-color: var(--green); }
     .btn-blue { background: var(--blue); color: #fff; border-color: var(--blue); }
     .btn-sm { padding: 4px 8px; font-size: 0.76rem; }
+    .btn-danger { background: var(--red); color: #fff; border-color: var(--red); }
+    .btn-danger:hover { background: #b91c1c; }
 
     .subtabs { display: flex; gap: 18px; border-bottom: 1px solid var(--border); margin-bottom: 12px; }
-    .subtab {
-      border: none; background: transparent; padding: 8px 2px; font-weight: 600;
-      color: var(--muted); cursor: pointer; border-bottom: 2px solid transparent;
-    }
+    .subtab { border: none; background: transparent; padding: 8px 2px; font-weight: 600; color: var(--muted); cursor: pointer; border-bottom: 2px solid transparent; }
     .subtab.active { color: var(--blue); border-bottom-color: var(--blue); }
-
     .date-nav-row { display: flex; align-items: center; gap: 6px; margin-bottom: 10px; }
 
-    /* TABLE */
     .table-wrap { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; min-width: 780px; }
     th, td { border-bottom: 1px solid var(--border); border-right: 1px solid #eef2f6; padding: 9px 10px; vertical-align: middle; }
     th:last-child, td:last-child { border-right: none; }
-    tr.grp th {
-      background: var(--subtle); font-size: 0.68rem; text-transform: uppercase;
-      letter-spacing: 0.04em; color: var(--muted); text-align: center; padding: 5px 8px;
-    }
+    tr.grp th { background: var(--subtle); font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); text-align: center; padding: 5px 8px; }
     tr.cols th { background: var(--subtle); font-size: 0.76rem; font-weight: 700; text-align: left; }
     th.col-presence { background: var(--green) !important; color: #fff !important; text-align: center !important; }
     .sticky-emp { position: sticky; left: 0; background: var(--surface); z-index: 5; min-width: 250px; box-shadow: 1px 0 0 var(--border); }
@@ -158,74 +107,41 @@
     tr.emp-row.err .sticky-emp { background: var(--red-soft); }
 
     .emp-box { display: flex; align-items: center; gap: 10px; }
-    .avatar {
-      width: 32px; height: 32px; border-radius: 7px; background: #e2e8f0; color: #475569;
-      font-weight: 700; font-size: 0.78rem; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
-    }
+    .avatar { width: 32px; height: 32px; border-radius: 7px; background: #e2e8f0; color: #475569; font-weight: 700; font-size: 0.78rem; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
     .emp-name { font-weight: 600; color: var(--text); }
     .badges { display: flex; gap: 4px; margin-top: 3px; flex-wrap: wrap; }
-    .badge {
-      font-size: 0.68rem; padding: 1px 6px; border-radius: 4px;
-      border: 1px solid var(--border); background: var(--subtle); color: var(--muted);
-    }
+    .badge { font-size: 0.68rem; padding: 1px 6px; border-radius: 4px; border: 1px solid var(--border); background: var(--subtle); color: var(--muted); }
     .badge-err { background: #fee2e2; color: var(--red); border-color: #fca5a5; font-weight: 700; }
     .chevron { color: var(--muted); font-size: 0.85rem; margin-left: auto; }
-
     .presence-cell { background: #edf9f3; color: #116b43; font-weight: 700; text-align: center; }
-    .err-icon {
-      display: inline-flex; align-items: center; justify-content: center;
-      width: 18px; height: 18px; border-radius: 50%; background: var(--red); color: #fff;
-      font-size: 0.72rem; font-weight: 800;
-    }
+    tr.emp-row.err .presence-cell { background: #fecaca; color: #991b1b; }
+    .err-icon { display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; border-radius: 50%; background: var(--red); color: #fff; font-size: 0.72rem; font-weight: 800; }
 
-    /* ACCORDION CALENDAR */
     .cal-panel { background: #f8fafc; padding: 14px 16px; }
     .cal-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; flex-wrap: wrap; gap: 8px; }
     .cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; margin-bottom: 12px; }
     .cal-dow { font-size: 0.72rem; font-weight: 700; color: var(--muted); text-align: center; }
-    .cal-day {
-      border: 1px solid var(--border); border-radius: 7px; padding: 6px;
-      min-height: 56px; background: #fff;
-    }
+    .cal-day { border: 1px solid var(--border); border-radius: 7px; padding: 6px; min-height: 56px; background: #fff; }
     .cal-day.admin-click { cursor: pointer; }
     .cal-day.admin-click:hover { border-color: var(--blue); box-shadow: 0 0 0 1px var(--blue); }
     .cal-day.ok { background: var(--green-soft); border-color: #9be2c0; color: #0f5f3b; }
-    .cal-day.err { background: var(--red-soft); border-color: #f5b4b4; color: #991b1b; }
+    .cal-day.err { background: #fecaca; border-color: var(--red); color: #991b1b; }
     .cal-day-num { font-weight: 700; font-size: 0.76rem; display: flex; justify-content: space-between; }
     .cal-day-val { font-size: 0.7rem; margin-top: 2px; }
+    .day-log { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; background: #fff; border: 1px solid var(--border); border-radius: 7px; padding: 8px 10px; margin-bottom: 6px; }
 
-    .day-log {
-      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
-      gap: 8px; background: #fff; border: 1px solid var(--border); border-radius: 7px;
-      padding: 8px 10px; margin-bottom: 6px;
-    }
-
-    /* DRAWER */
     .backdrop { position: fixed; inset: 0; background: rgba(15,23,42,0.35); z-index: 60; display: flex; justify-content: flex-end; }
     .drawer { width: 100%; max-width: 430px; background: #fff; height: 100%; padding: 18px; overflow-y: auto; }
     .log-card { border: 1px solid var(--border); border-radius: 8px; padding: 12px; background: var(--subtle); margin-bottom: 10px; }
     .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 
-    /* FLOATING CHAT */
-    .chat-fab {
-      position: fixed; right: 18px; bottom: 16px; z-index: 45;
-      background: #fff; border: 1px solid var(--border); border-radius: 999px;
-      padding: 9px 16px; font-weight: 700; color: var(--blue);
-      box-shadow: 0 6px 18px rgba(15,23,42,0.12); cursor: pointer;
-    }
+    .chat-fab { position: fixed; right: 18px; bottom: 16px; z-index: 45; background: #fff; border: 1px solid var(--border); border-radius: 999px; padding: 9px 16px; font-weight: 700; color: var(--blue); box-shadow: 0 6px 18px rgba(15,23,42,0.12); cursor: pointer; }
 
-    @media (max-width: 880px) {
-      .shell { grid-template-columns: 1fr; }
-      .sidebar { border-right: none; border-bottom: 1px solid var(--border); }
-    }
-    @media print {
-      .topbar, .sidebar, .chat-fab, .backdrop, .btn { display: none !important; }
-      .shell { grid-template-columns: 1fr; }
-    }
+    @media (max-width: 880px) { .shell { grid-template-columns: 1fr; } .sidebar { border-right: none; border-bottom: 1px solid var(--border); } }
+    @media print { .topbar, .sidebar, .chat-fab, .backdrop, .btn { display: none !important; } .shell { grid-template-columns: 1fr; } }
   </style>
 </head>
 <body>
-
   <header class="topbar">
     <div class="brand-wrap">
       <div class="brand">KLONN <span class="brand-badge">RCP</span></div>
@@ -237,7 +153,6 @@
     <div id="user-chip" style="font-size:0.8rem;color:var(--muted);">Panel restauracji</div>
   </header>
 
-  <!-- QR -->
   <section id="view-qr" class="qr-wrap hidden">
     <div class="card">
       <h2 style="margin:0 0 12px;text-align:center;">Skanowanie QR — Wejście / Wyjście</h2>
@@ -246,7 +161,6 @@
     </div>
   </section>
 
-  <!-- ADMIN / RAPORTY -->
   <section id="view-admin">
     <div id="login-box" class="card login-card">
       <h2 style="margin:0 0 12px;">Logowanie do raportów</h2>
@@ -260,32 +174,18 @@
 
     <div id="cockpit" class="shell hidden">
       <aside class="sidebar">
-        <div class="search-box">
-          <input id="q-emp" placeholder="Szukaj..." oninput="renderAll()" />
-        </div>
-
+        <div class="search-box"><input id="q-emp" placeholder="Szukaj..." oninput="renderAll()" /></div>
         <div class="sb-group">
           <div class="sb-head">Zakres dat</div>
           <button class="sb-item" onclick="setRangeMode('week', this)">Tydzień</button>
           <button class="sb-item active" onclick="setRangeMode('month', this)">Miesiąc</button>
           <button class="sb-item" onclick="setRangeMode('period', this)">Okres rozl.</button>
         </div>
-
         <div class="sb-group">
-          <label class="switch-row">
-            <span>Ukryj pracowników bez danych</span>
-            <input id="f-hide-empty" type="checkbox" onchange="renderAll()" />
-          </label>
-          <label class="switch-row">
-            <span>Tylko ostrzeżenia</span>
-            <input id="f-warn" type="checkbox" onchange="renderAll()" />
-          </label>
-          <label class="switch-row">
-            <span>Tylko błędy</span>
-            <input id="f-err" type="checkbox" onchange="renderAll()" />
-          </label>
+          <label class="switch-row"><span>Ukryj pracowników bez danych</span><input id="f-hide-empty" type="checkbox" onchange="renderAll()" /></label>
+          <label class="switch-row"><span>Tylko ostrzeżenia</span><input id="f-warn" type="checkbox" onchange="renderAll()" /></label>
+          <label class="switch-row"><span>Tylko błędy</span><input id="f-err" type="checkbox" onchange="renderAll()" /></label>
         </div>
-
         <div class="sb-group">
           <div class="sb-head">Status</div>
           <button class="status-btn active" data-sec="ALL" onclick="setSection('ALL', this)"><span class="dot" style="background:#2563eb"></span>Wszyscy</button>
@@ -294,7 +194,6 @@
           <button class="status-btn" data-sec="zmywak" onclick="setSection('zmywak', this)"><span class="dot" style="background:#6366f1"></span>Zmywak</button>
           <button class="status-btn" data-sec="manager" onclick="setSection('manager', this)"><span class="dot" style="background:#ef4444"></span>Manager</button>
         </div>
-
         <button class="btn" style="width:100%;" onclick="logoutAdmin()">Wyloguj</button>
       </aside>
 
@@ -329,33 +228,18 @@
         <div class="table-wrap">
           <table>
             <thead>
-              <tr class="grp">
-                <th class="sticky-emp"></th>
-                <th colspan="1">Statusy dni</th>
-                <th colspan="1">Sumy czasów</th>
-                <th>Kontrola</th>
-                <th>Korekty</th>
-              </tr>
-              <tr class="cols">
-                <th class="sticky-emp">Imię i nazwisko, rola i tagi</th>
-                <th class="col-presence">Obecność</th>
-                <th>Czas pracy</th>
-                <th>Błędy</th>
-                <th>Akcja</th>
-              </tr>
+              <tr class="grp"><th class="sticky-emp"></th><th colspan="1">Statusy dni</th><th colspan="1">Sumy czasów</th><th>Kontrola</th><th>Korekty</th></tr>
+              <tr class="cols"><th class="sticky-emp">Imię i nazwisko, rola i tagi</th><th class="col-presence">Obecność</th><th>Czas pracy</th><th>Błędy</th><th>Akcja</th></tr>
             </thead>
             <tbody id="tbody"></tbody>
           </table>
         </div>
 
-        <div class="card" style="margin-top:14px;">
-          <canvas id="chart" height="90"></canvas>
-        </div>
+        <div class="card" style="margin-top:14px;"><canvas id="chart" height="90"></canvas></div>
       </main>
     </div>
   </section>
 
-  <!-- DRAWER -->
   <div id="drawer-bg" class="backdrop hidden" onclick="if(event.target===this) closeDrawer()">
     <div class="drawer">
       <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border);padding-bottom:10px;margin-bottom:12px;">
@@ -379,32 +263,10 @@
 
     const monthsPl = ['Styczeń','Luty','Marzec','Kwiecień','Maj','Czerwiec','Lipiec','Sierpień','Wrzesień','Październik','Listopad','Grudzień'];
 
-    function isAdminAuthenticated() {
-      return Boolean(creds.login && creds.haslo);
-    }
-
-    function goTodayMonth() {
-      document.getElementById('month-picker').value = new Date().toISOString().slice(0, 7);
-      syncMonthLabel();
-      expandedId = null;
-      loadMonth();
-    }
-
-    function syncMonthLabel() {
-      const v = document.getElementById('month-picker').value || '2026-12';
-      const [y, m] = v.split('-').map(Number);
-      document.getElementById('month-label').textContent = `${monthsPl[(m || 1) - 1]} ${y}`;
-    }
-
-    function shiftMonth(d) {
-      const inp = document.getElementById('month-picker');
-      const [y, m] = inp.value.split('-').map(Number);
-      const dt = new Date(y, m - 1 + d, 1);
-      inp.value = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}`;
-      syncMonthLabel();
-      expandedId = null;
-      loadMonth();
-    }
+    function isAdminAuthenticated() { return Boolean(creds.login && creds.haslo); }
+    function goTodayMonth() { document.getElementById('month-picker').value = new Date().toISOString().slice(0, 7); syncMonthLabel(); expandedId = null; loadMonth(); }
+    function syncMonthLabel() { const v = document.getElementById('month-picker').value || '2026-12'; const [y, m] = v.split('-').map(Number); document.getElementById('month-label').textContent = `${monthsPl[(m || 1) - 1]} ${y}`; }
+    function shiftMonth(d) { const inp = document.getElementById('month-picker'); const [y, m] = inp.value.split('-').map(Number); const dt = new Date(y, m - 1 + d, 1); inp.value = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}`; syncMonthLabel(); expandedId = null; loadMonth(); }
 
     document.getElementById('month-picker').value = new Date().toISOString().slice(0, 7);
     syncMonthLabel();
@@ -435,11 +297,7 @@
       } catch { setQrMsg('Brak dostępu do kamery', true); }
     }
     async function stopQr() { if (!scanner) return; try { await scanner.stop(); await scanner.clear(); } catch {} scanner = null; }
-    function setQrMsg(t, err) {
-      const el = document.getElementById('qr-msg');
-      el.textContent = t;
-      el.className = 'msg ' + (err ? 'msg-err' : 'msg-ok');
-    }
+    function setQrMsg(t, err) { const el = document.getElementById('qr-msg'); el.textContent = t; el.className = 'msg ' + (err ? 'msg-err' : 'msg-ok'); }
 
     async function loginAdmin() {
       creds.login = document.getElementById('adm-login').value.trim();
@@ -469,10 +327,7 @@
       if (!isAdminAuthenticated()) return false;
       const month = document.getElementById('month-picker').value;
       try {
-        const r = await fetch(API_URL, {
-          method: 'POST',
-          body: JSON.stringify({ action: 'admin_month', login: creds.login, haslo: creds.haslo, month })
-        });
+        const r = await fetch(API_URL, { method: 'POST', body: JSON.stringify({ action: 'admin_month', login: creds.login, haslo: creds.haslo, month }) });
         const d = await r.json();
         if (!d.ok) return false;
         employees = d.employees || [];
@@ -497,40 +352,20 @@
       const isoTry = Date.parse(s.replace(' ', 'T'));
       if (!Number.isNaN(isoTry)) return isoTry;
       const m = s.match(/^(\d{2})[./-](\d{2})[./-](\d{4})(?:[ T](\d{2}:\d{2}(?::\d{2})?))?$/);
-      if (m) {
-        const t = m[4] || '00:00:00';
-        return Date.parse(`${m[3]}-${m[2]}-${m[1]}T${t}`);
-      }
-      if (fallbackDay && /^\d{1,2}:\d{2}/.test(s)) {
-        return Date.parse(`${fallbackDay}T${s.length === 5 ? s + ':00' : s}`);
-      }
+      if (m) return Date.parse(`${m[3]}-${m[2]}-${m[1]}T${m[4] || '00:00:00'}`);
+      if (fallbackDay && /^\d{1,2}:\d{2}/.test(s)) return Date.parse(`${fallbackDay}T${s.length === 5 ? s + ':00' : s}`);
       return NaN;
     }
 
     function pairMinutes(list) {
       const sorted = [...list]
-        .map(l => {
-          const typ = normalizeTyp(l.typ);
-          const day = String(l.data || '').slice(0, 10);
-          const ts = parseTs(l.timestamp, day);
-          return { ...l, typ, data: day, ts };
-        })
+        .map(l => ({ ...l, typ: normalizeTyp(l.typ), data: String(l.data || '').slice(0, 10), ts: parseTs(l.timestamp, String(l.data || '').slice(0, 10)) }))
         .filter(l => !Number.isNaN(l.ts))
         .sort((a, b) => a.ts - b.ts);
-
       let openTs = null, minutes = 0, err = 0;
       for (const l of sorted) {
-        if (l.typ === 'WEJSCIE') {
-          if (openTs !== null) err++;
-          openTs = l.ts;
-        } else if (l.typ === 'WYJSCIE') {
-          if (openTs !== null && l.ts >= openTs) {
-            minutes += (l.ts - openTs) / 60000;
-            openTs = null;
-          } else {
-            err++;
-          }
-        }
+        if (l.typ === 'WEJSCIE') { if (openTs !== null) err++; openTs = l.ts; }
+        else if (l.typ === 'WYJSCIE') { if (openTs !== null && l.ts >= openTs) { minutes += (l.ts - openTs) / 60000; openTs = null; } else err++; }
       }
       if (openTs !== null) err++;
       return { minutes, err, sorted };
@@ -538,10 +373,7 @@
 
     function computeSummary() {
       const map = {};
-      employees.forEach(e => {
-        const id = String(e.id).trim();
-        map[id] = { id, imie: String(e.imie).trim(), stanowisko: String(e.stanowisko || '').trim(), logs: [], days: new Set(), minutes: 0, err: 0 };
-      });
+      employees.forEach(e => { const id = String(e.id).trim(); map[id] = { id, imie: String(e.imie).trim(), stanowisko: String(e.stanowisko || '').trim(), logs: [], days: new Set(), minutes: 0, err: 0 }; });
       logs.forEach(l => {
         const id = String(l.id).trim();
         if (!id) return;
@@ -551,41 +383,25 @@
       });
       summary = Object.values(map).map(m => {
         const byDay = {};
-        m.logs.forEach(l => {
-          const day = String(l.data || '').slice(0, 10);
-          if (!byDay[day]) byDay[day] = [];
-          byDay[day].push(l);
-        });
+        m.logs.forEach(l => { const day = String(l.data || '').slice(0, 10); if (!byDay[day]) byDay[day] = []; byDay[day].push(l); });
         let totalMin = 0, totalErr = 0;
         const dayRows = Object.keys(byDay).sort().map(day => {
           const p = pairMinutes(byDay[day]);
+          const hasIn = p.sorted.some(x => x.typ === 'WEJSCIE');
+          const hasOut = p.sorted.some(x => x.typ === 'WYJSCIE');
+          const missingLogout = (hasIn && !hasOut) || p.err > 0;
           totalMin += p.minutes;
-          totalErr += p.err;
-          return { day, minutes: p.minutes, err: p.err, logs: p.sorted };
+          totalErr += missingLogout ? 1 : 0;
+          return { day, minutes: p.minutes, err: missingLogout ? 1 : 0, logs: p.sorted };
         });
         const h = Math.floor(totalMin / 60), min = Math.round(totalMin % 60);
         return { ...m, dayRows, minutes: totalMin, err: totalErr, dni: m.days.size, godzNum: Number((totalMin / 60).toFixed(2)), label: `${h}h ${min}min` };
       }).sort((a, b) => a.imie.localeCompare(b.imie, 'pl'));
     }
 
-    function setRangeMode(mode, btn) {
-      rangeMode = mode;
-      document.querySelectorAll('.sb-item').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      renderAll();
-    }
-    function setSection(sec, btn) {
-      sectionFilter = sec;
-      document.querySelectorAll('.status-btn').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      renderAll();
-    }
-    function setSubtab(tab) {
-      subtab = tab;
-      document.getElementById('sub-list').classList.toggle('active', tab === 'list');
-      document.getElementById('sub-ewid').classList.toggle('active', tab === 'ewid');
-      renderAll();
-    }
+    function setRangeMode(mode, btn) { rangeMode = mode; document.querySelectorAll('.sb-item').forEach(b => b.classList.remove('active')); btn.classList.add('active'); renderAll(); }
+    function setSection(sec, btn) { sectionFilter = sec; document.querySelectorAll('.status-btn').forEach(b => b.classList.remove('active')); btn.classList.add('active'); renderAll(); }
+    function setSubtab(tab) { subtab = tab; document.getElementById('sub-list').classList.toggle('active', tab === 'list'); document.getElementById('sub-ewid').classList.toggle('active', tab === 'ewid'); renderAll(); }
 
     function getFiltered() {
       const q = document.getElementById('q-emp').value.trim().toLowerCase();
@@ -610,7 +426,6 @@
       const daysInMonth = new Date(y, m, 0).getDate();
       const dayMap = Object.fromEntries(emp.dayRows.map(d => [d.day, d]));
       const adminOk = isAdminAuthenticated();
-
       const dows = ['Pn','Wt','Śr','Cz','Pt','Sb','Nd'].map(x => `<div class="cal-dow">${x}</div>`).join('');
       const blanks = Array.from({ length: offset }, () => '<div></div>').join('');
       const cells = Array.from({ length: daysInMonth }, (_, i) => {
@@ -626,31 +441,14 @@
         const clickAttr = adminOk ? `onclick="event.stopPropagation();openDayRangeDrawer('${emp.id}','${key}')"` : '';
         return `<div class="${cls}" ${clickAttr}><div class="cal-day-num"><span>${i + 1}</span>${adminOk ? '<span style="opacity:.55;">+</span>' : ''}</div><div class="cal-day-val">${val}</div></div>`;
       }).join('');
-
       const list = emp.dayRows.length
         ? emp.dayRows.map(d => {
             const h = Math.floor(d.minutes / 60), min = Math.round(d.minutes % 60);
-            const times = d.logs.map(l => `${l.typ} ${(l.timestamp.split(' ')[1]||'').slice(0,5)}`).join(' · ');
-            return `<div class="day-log">
-              <div><strong>${d.day}</strong> <span style="color:var(--muted);margin-left:8px;">${times}</span> ${d.err ? '<span class="badge badge-err">Brak wyjścia</span>' : ''}</div>
-              <div style="display:flex;align-items:center;gap:8px;">
-                <strong>${h}h ${min}min</strong>
-                ${adminOk ? `<button class="btn btn-sm" onclick="event.stopPropagation();openDayRangeDrawer('${emp.id}','${d.day}')">Od–Do</button>` : ''}
-              </div>
-            </div>`;
+            const times = d.logs.map(l => `${l.typ} ${(String(l.timestamp).split(' ')[1]||'').slice(0,5)}`).join(' · ');
+            return `<div class="day-log"><div><strong>${d.day}</strong> <span style="color:var(--muted);margin-left:8px;">${times}</span> ${d.err ? '<span class="badge badge-err">Brak wyjścia</span>' : ''}</div><div style="display:flex;align-items:center;gap:8px;"><strong>${h}h ${min}min</strong>${adminOk ? `<button class="btn btn-sm" onclick="event.stopPropagation();openDayRangeDrawer('${emp.id}','${d.day}')">Od–Do</button>` : ''}</div></div>`;
           }).join('')
-        : '<div style="color:var(--muted);">Brak wpisów w wybranym miesiącu.' + (adminOk ? ' Kliknij dowolny dzień w kalendarzu, aby dodać godziny od–do.' : '') + '</div>';
-
-      return `<div class="cal-panel">
-        <div class="cal-top">
-          <strong>${emp.imie} — kalendarz pracy (${monthStr}) · Suma: ${emp.label}</strong>
-          <div style="display:flex;gap:6px;">
-            ${adminOk ? `<button class="btn btn-sm" onclick="event.stopPropagation();openEmpDrawer('${emp.id}')">Edytuj wpisy</button>` : ''}
-          </div>
-        </div>
-        <div class="cal-grid">${dows}${blanks}${cells}</div>
-        ${list}
-      </div>`;
+        : '<div style="color:var(--muted);">Brak wpisów w wybranym miesiącu.</div>';
+      return `<div class="cal-panel"><div class="cal-top"><strong>${emp.imie} — kalendarz pracy (${monthStr}) · Suma: ${emp.label}</strong>${adminOk ? `<button class="btn btn-sm" onclick="event.stopPropagation();openEmpDrawer('${emp.id}')">Edytuj wpisy</button>` : ''}</div><div class="cal-grid">${dows}${blanks}${cells}</div>${list}</div>`;
     }
 
     function renderAll() {
@@ -658,23 +456,9 @@
       const rows = getFiltered();
       const tbody = document.getElementById('tbody');
       const adminOk = isAdminAuthenticated();
-
       tbody.innerHTML = rows.map(r => {
         const mainRow = `<tr class="emp-row ${r.err ? 'err' : ''}" onclick="toggleExpand('${r.id}')">
-          <td class="sticky-emp">
-            <div class="emp-box">
-              <div class="avatar">${initials(r.imie)}</div>
-              <div>
-                <div class="emp-name">${r.imie}</div>
-                <div class="badges">
-                  <span class="badge">Pracownik</span>
-                  ${r.stanowisko ? `<span class="badge">${r.stanowisko}</span>` : ''}
-                  ${r.err ? `<span class="badge badge-err">Brak wyjścia</span>` : ''}
-                </div>
-              </div>
-              <span class="chevron">${expandedId === r.id ? '∧' : '∨'}</span>
-            </div>
-          </td>
+          <td class="sticky-emp"><div class="emp-box"><div class="avatar">${initials(r.imie)}</div><div><div class="emp-name">${r.imie}</div><div class="badges"><span class="badge">Pracownik</span>${r.stanowisko ? `<span class="badge">${r.stanowisko}</span>` : ''}${r.err ? `<span class="badge badge-err">Brak wyjścia</span>` : ''}</div></div><span class="chevron">${expandedId === r.id ? '∧' : '∨'}</span></div></td>
           <td class="presence-cell">${r.dni} dni</td>
           <td>${subtab === 'list' ? (r.dni > 0 ? 'Obecny' : 'Brak') : `<strong>${r.label}</strong>`}</td>
           <td>${r.err ? `<span class="err-icon">!</span>` : '—'}</td>
@@ -683,45 +467,40 @@
         const detailRow = expandedId === r.id ? `<tr><td colspan="5" style="padding:0;">${renderCalendarHtml(r, monthStr)}</td></tr>` : '';
         return mainRow + detailRow;
       }).join('') || '<tr><td colspan="5" style="text-align:center;padding:24px;color:var(--muted);">Brak danych.</td></tr>';
-
       renderChart(rows);
     }
 
     function toggleExpand(id) { expandedId = expandedId === id ? null : id; renderAll(); }
-
     function renderChart(rows) {
       const ctx = document.getElementById('chart');
       if (chart) chart.destroy();
-      chart = new Chart(ctx, {
-        type: 'bar',
-        data: {
-          labels: rows.map(r => r.imie),
-          datasets: [{ label: 'Godziny', data: rows.map(r => r.godzNum), backgroundColor: rows.map(r => r.err ? '#dc2626' : '#22b573'), borderRadius: 5 }]
-        },
-        options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
-      });
+      chart = new Chart(ctx, { type: 'bar', data: { labels: rows.map(r => r.imie), datasets: [{ label: 'Godziny', data: rows.map(r => r.godzNum), backgroundColor: rows.map(r => r.err ? '#dc2626' : '#22b573'), borderRadius: 5 }] }, options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } } });
     }
-
-    function closeDrawer() {
-      document.getElementById('drawer-bg').classList.add('hidden');
-    }
+    function closeDrawer() { document.getElementById('drawer-bg').classList.add('hidden'); }
 
     function openDayRangeDrawer(empId, dayKey) {
       if (!isAdminAuthenticated()) return;
       const emp = summary.find(x => x.id === empId);
       if (!emp) return;
-
+      const dayInfo = emp.dayRows.find(d => d.day === dayKey);
+      const existingCount = dayInfo ? dayInfo.logs.length : 0;
+      const firstIn = dayInfo?.logs.find(l => l.typ === 'WEJSCIE');
+      const firstOut = dayInfo?.logs.find(l => l.typ === 'WYJSCIE');
+      const defFrom = firstIn ? (String(firstIn.timestamp).split(' ')[1] || '12:00').slice(0, 5) : '12:00';
+      const defTo = firstOut ? (String(firstOut.timestamp).split(' ')[1] || '20:00').slice(0, 5) : '20:00';
       document.getElementById('drawer-title').textContent = `${emp.imie} — ${dayKey}`;
       document.getElementById('drawer-body').innerHTML = `
         <div class="log-card">
-          <div style="font-size:0.8rem;color:var(--muted);margin-bottom:8px;">Dodaj czas pracy dla dnia <strong>${dayKey}</strong>:</div>
+          <div style="font-size:0.8rem;color:var(--muted);margin-bottom:8px;">Jeden dzień = <strong>1 WEJŚCIE i 1 WYJŚCIE</strong>.${existingCount ? `<br><span style="color:var(--red);">Zapisanie zastąpi obecne wpisy (${existingCount}) z tego dnia.</span>` : ''}</div>
           <div class="row2">
-            <div><label>Od (WEJŚCIE)</label><input id="dr-from" type="time" value="12:00" /></div>
-            <div><label>Do (WYJŚCIE)</label><input id="dr-to" type="time" value="20:00" /></div>
+            <div><label>Od (WEJŚCIE)</label><input id="dr-from" type="time" value="${defFrom}" /></div>
+            <div><label>Do (WYJŚCIE)</label><input id="dr-to" type="time" value="${defTo}" /></div>
           </div>
-          <label>Uwagi</label>
-          <input id="dr-note" value="Korekta admina" />
-          <button class="btn btn-primary" style="width:100%;" onclick="saveDayRange('${emp.id}','${dayKey}')">Zapisz zmianę</button>
+          <label>Uwagi</label><input id="dr-note" value="Korekta admina" />
+          <div style="display:flex;gap:8px;">
+            <button class="btn btn-primary" style="flex:1;" onclick="saveDayRange('${emp.id}','${dayKey}')">Zapisz zmianę</button>
+            ${existingCount ? `<button class="btn btn-danger" onclick="clearDayEntries('${emp.id}','${dayKey}')">Usuń dzień</button>` : ''}
+          </div>
           <div id="dr-msg" class="msg msg-err hidden"></div>
         </div>`;
       document.getElementById('drawer-bg').classList.remove('hidden');
@@ -734,30 +513,25 @@
       const to = document.getElementById('dr-to').value;
       const uwagi = document.getElementById('dr-note').value.trim() || 'Korekta admina';
       if (!from || !to) return;
-
       let endDay = dayKey;
-      if (to < from) {
-        const dt = new Date(dayKey + 'T12:00:00');
-        dt.setDate(dt.getDate() + 1);
-        endDay = dt.toISOString().slice(0, 10);
-      }
-
+      if (to < from) { const dt = new Date(dayKey + 'T12:00:00'); dt.setDate(dt.getDate() + 1); endDay = dt.toISOString().slice(0, 10); }
       try {
-        await fetch(API_URL, {
-          method: 'POST',
-          body: JSON.stringify({ action: 'admin_add', login: creds.login, haslo: creds.haslo, id: emp.id, imie: emp.imie, stanowisko: emp.stanowisko, typ: 'WEJSCIE', data: dayKey, godzina: from, uwagi })
-        });
-        await fetch(API_URL, {
-          method: 'POST',
-          body: JSON.stringify({ action: 'admin_add', login: creds.login, haslo: creds.haslo, id: emp.id, imie: emp.imie, stanowisko: emp.stanowisko, typ: 'WYJSCIE', data: endDay, godzina: to, uwagi })
-        });
+        const dayLogs = emp.logs.filter(l => String(l.data || '').slice(0, 10) === dayKey && l.row).sort((a, b) => Number(b.row) - Number(a.row));
+        for (const l of dayLogs) await fetch(API_URL, { method: 'POST', body: JSON.stringify({ action: 'admin_delete', login: creds.login, haslo: creds.haslo, row: l.row }) });
+        await fetch(API_URL, { method: 'POST', body: JSON.stringify({ action: 'admin_add', login: creds.login, haslo: creds.haslo, id: emp.id, imie: emp.imie, stanowisko: emp.stanowisko, typ: 'WEJSCIE', data: dayKey, godzina: from, uwagi }) });
+        await fetch(API_URL, { method: 'POST', body: JSON.stringify({ action: 'admin_add', login: creds.login, haslo: creds.haslo, id: emp.id, imie: emp.imie, stanowisko: emp.stanowisko, typ: 'WYJSCIE', data: endDay, godzina: to, uwagi }) });
         closeDrawer();
         loadMonth();
-      } catch {
-        const m = document.getElementById('dr-msg');
-        m.textContent = 'Błąd zapisu.';
-        m.classList.remove('hidden');
-      }
+      } catch { const m = document.getElementById('dr-msg'); m.textContent = 'Błąd zapisu.'; m.classList.remove('hidden'); }
+    }
+
+    async function clearDayEntries(empId, dayKey) {
+      const emp = summary.find(x => x.id === empId);
+      if (!emp || !confirm(`Usunąć wszystkie wpisy pracownika ${emp.imie} z dnia ${dayKey}?`)) return;
+      const dayLogs = emp.logs.filter(l => String(l.data || '').slice(0, 10) === dayKey && l.row).sort((a, b) => Number(b.row) - Number(a.row));
+      for (const l of dayLogs) await fetch(API_URL, { method: 'POST', body: JSON.stringify({ action: 'admin_delete', login: creds.login, haslo: creds.haslo, row: l.row }) });
+      closeDrawer();
+      loadMonth();
     }
 
     function openAddDrawer() {
@@ -768,10 +542,7 @@
       document.getElementById('drawer-body').innerHTML = `
         <div class="log-card">
           <label>Pracownik</label><select id="add-emp">${opts}</select>
-          <div class="row2">
-            <div><label>Data</label><input id="add-day" type="date" value="${today}" /></div>
-            <div><label>Godzina</label><input id="add-time" type="time" value="12:00" /></div>
-          </div>
+          <div class="row2"><div><label>Data</label><input id="add-day" type="date" value="${today}" /></div><div><label>Godzina</label><input id="add-time" type="time" value="12:00" /></div></div>
           <label>Typ</label><select id="add-typ"><option value="WEJSCIE">WEJSCIE</option><option value="WYJSCIE">WYJSCIE</option></select>
           <label>Uwagi</label><input id="add-note" value="Korekta admina" />
           <button class="btn btn-primary" style="width:100%;" onclick="saveAddEntry()">Zapisz wpis</button>
@@ -783,17 +554,7 @@
       const empId = document.getElementById('add-emp').value;
       const emp = employees.find(e => String(e.id) === String(empId));
       if (!emp) return;
-      await fetch(API_URL, {
-        method: 'POST',
-        body: JSON.stringify({
-          action: 'admin_add', login: creds.login, haslo: creds.haslo,
-          id: emp.id, imie: emp.imie, stanowisko: emp.stanowisko,
-          typ: document.getElementById('add-typ').value,
-          data: document.getElementById('add-day').value,
-          godzina: document.getElementById('add-time').value,
-          uwagi: document.getElementById('add-note').value.trim() || 'Korekta admina'
-        })
-      });
+      await fetch(API_URL, { method: 'POST', body: JSON.stringify({ action: 'admin_add', login: creds.login, haslo: creds.haslo, id: emp.id, imie: emp.imie, stanowisko: emp.stanowisko, typ: document.getElementById('add-typ').value, data: document.getElementById('add-day').value, godzina: document.getElementById('add-time').value, uwagi: document.getElementById('add-note').value.trim() || 'Korekta admina' }) });
       closeDrawer();
       loadMonth();
     }
@@ -807,11 +568,8 @@
         const hhmm = (String(l.timestamp).split(' ')[1] || '12:00').slice(0, 5);
         return `<div class="log-card">
           <div style="font-weight:700;margin-bottom:6px;">Wiersz #${l.row || '?'} — ${l.data}</div>
-          <div class="row2">
-            <div><label>Typ</label><select id="upd-t-${l.row}"><option value="WEJSCIE" ${l.typ==='WEJSCIE'?'selected':''}>WEJSCIE</option><option value="WYJSCIE" ${l.typ==='WYJSCIE'?'selected':''}>WYJSCIE</option></select></div>
-            <div><label>Godzina</label><input id="upd-h-${l.row}" type="time" value="${hhmm}" /></div>
-          </div>
-          <button class="btn btn-blue btn-sm" onclick="saveUpdate(${l.row},'${l.data}')">Aktualizuj</button>
+          <div class="row2"><div><label>Typ</label><select id="upd-t-${l.row}"><option value="WEJSCIE" ${l.typ==='WEJSCIE'?'selected':''}>WEJSCIE</option><option value="WYJSCIE" ${l.typ==='WYJSCIE'?'selected':''}>WYJSCIE</option></select></div><div><label>Godzina</label><input id="upd-h-${l.row}" type="time" value="${hhmm}" /></div></div>
+          <div style="display:flex;gap:8px;"><button class="btn btn-blue btn-sm" onclick="saveUpdate(${l.row},'${l.data}')">Aktualizuj</button><button class="btn btn-danger btn-sm" onclick="deleteEntry(${l.row})">Usuń</button></div>
         </div>`;
       }).join('') || '<div style="color:var(--muted);">Brak wpisów do edycji.</div>';
       document.getElementById('drawer-body').innerHTML = items;
@@ -819,25 +577,21 @@
     }
 
     async function saveUpdate(row, data) {
-      await fetch(API_URL, {
-        method: 'POST',
-        body: JSON.stringify({
-          action: 'admin_update', login: creds.login, haslo: creds.haslo,
-          row, data,
-          typ: document.getElementById(`upd-t-${row}`).value,
-          godzina: document.getElementById(`upd-h-${row}`).value,
-          uwagi: 'Edycja admina'
-        })
-      });
+      await fetch(API_URL, { method: 'POST', body: JSON.stringify({ action: 'admin_update', login: creds.login, haslo: creds.haslo, row, data, typ: document.getElementById(`upd-t-${row}`).value, godzina: document.getElementById(`upd-h-${row}`).value, uwagi: 'Edycja admina' }) });
+      closeDrawer();
+      loadMonth();
+    }
+
+    async function deleteEntry(row) {
+      if (!confirm(`Usunąć wpis #${row}?`)) return;
+      await fetch(API_URL, { method: 'POST', body: JSON.stringify({ action: 'admin_delete', login: creds.login, haslo: creds.haslo, row }) });
       closeDrawer();
       loadMonth();
     }
 
     function exportCSV() {
       const rows = getFiltered();
-      const csv = ['Imię i nazwisko;Stanowisko;Dni;Godziny;Czas;Błędy']
-        .concat(rows.map(r => `${r.imie};${r.stanowisko};${r.dni};${r.godzNum};${r.label};${r.err}`))
-        .join('\n');
+      const csv = ['Imię i nazwisko;Stanowisko;Dni;Godziny;Czas;Błędy'].concat(rows.map(r => `${r.imie};${r.stanowisko};${r.dni};${r.godzNum};${r.label};${r.err}`)).join('\n');
       const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
