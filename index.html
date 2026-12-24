@@ -448,4 +448,542 @@
       } catch { setQrMsg('Brak dostępu do kamery', true); }
     }
     async function stopQr() { if (!scanner) return; try { await scanner.stop(); await scanner.clear(); } catch {} scanner = null; }
-    function setQrMsg(t, err) { const el = document.getElementById('qr-msg'); el.textContent = t; el.className = 'msg ' + (err ? '
+    function setQrMsg(t, err) { const el = document.getElementById('qr-msg'); el.textContent = t; el.className = 'msg ' + (err ? 'msg-err' : 'msg-ok'); }
+
+    async function loginAdmin() {
+      creds.login = document.getElementById('adm-login').value.trim();
+      creds.haslo = document.getElementById('adm-pass').value;
+      const ok = await loadMonth();
+      if (ok) {
+        document.getElementById('login-box').classList.add('hidden');
+        document.getElementById('cockpit').classList.remove('hidden');
+        document.getElementById('user-chip').textContent = `Admin: ${creds.login}`;
+      } else {
+        const m = document.getElementById('login-msg');
+        m.textContent = 'Błędny login lub hasło.';
+        m.classList.remove('hidden');
+      }
+    }
+
+    function logoutAdmin() {
+      creds = { login: '', haslo: '' };
+      expandedId = null; selectedEmpId = null;
+      closeDrawer();
+      document.getElementById('cockpit').classList.add('hidden');
+      document.getElementById('login-box').classList.remove('hidden');
+      document.getElementById('user-chip').textContent = 'Panel restauracji';
+    }
+
+    async function loadMonth() {
+      if (!isAdminAuthenticated()) return false;
+      const month = document.getElementById('month-picker').value;
+      try {
+        const r = await fetch(API_URL, { method: 'POST', body: JSON.stringify({ action: 'admin_month', login: creds.login, haslo: creds.haslo, month }) });
+        const d = await r.json();
+        if (!d.ok) return false;
+        employees = d.employees || [];
+        logs = d.logs || [];
+        computeSummary();
+        if (!selectedEmpId && summary.length) selectedEmpId = summary[0].id;
+        renderAll();
+        return true;
+      } catch { return false; }
+    }
+
+    function normalizeTyp(t) {
+      const s = String(t || '').trim().toUpperCase().replace('Ś', 'S');
+      if (s.startsWith('WEJ')) return 'WEJSCIE';
+      if (s.startsWith('WYJ')) return 'WYJSCIE';
+      return s;
+    }
+
+    function parseTs(raw, fallbackDay) {
+      if (raw instanceof Date && !Number.isNaN(raw.getTime())) return raw.getTime();
+      const s = String(raw || '').trim();
+      if (!s) return NaN;
+      const isoTry = Date.parse(s.replace(' ', 'T'));
+      if (!Number.isNaN(isoTry)) return isoTry;
+      const m = s.match(/^(\d{2})[./-](\d{2})[./-](\d{4})(?:[ T](\d{2}:\d{2}(?::\d{2})?))?$/);
+      if (m) return Date.parse(`${m[3]}-${m[2]}-${m[1]}T${m[4] || '00:00:00'}`);
+      if (fallbackDay && /^\d{1,2}:\d{2}/.test(s)) return Date.parse(`${fallbackDay}T${s.length === 5 ? s + ':00' : s}`);
+      return NaN;
+    }
+
+    function pairMinutes(list) {
+      const sorted = [...list]
+        .map(l => ({ ...l, typ: normalizeTyp(l.typ), data: String(l.data || '').slice(0, 10), ts: parseTs(l.timestamp, String(l.data || '').slice(0, 10)) }))
+        .filter(l => !Number.isNaN(l.ts))
+        .sort((a, b) => a.ts - b.ts);
+      let openTs = null, minutes = 0, err = 0;
+      for (const l of sorted) {
+        if (l.typ === 'WEJSCIE') { if (openTs !== null) err++; openTs = l.ts; }
+        else if (l.typ === 'WYJSCIE') { if (openTs !== null && l.ts >= openTs) { minutes += (l.ts - openTs) / 60000; openTs = null; } else err++; }
+      }
+      if (openTs !== null) err++;
+      return { minutes, err, sorted };
+    }
+
+    function computeSummary() {
+      const map = {};
+      employees.forEach(e => { const id = String(e.id).trim(); map[id] = { id, imie: String(e.imie).trim(), stanowisko: String(e.stanowisko || '').trim(), raw: e, logs: [], days: new Set(), minutes: 0, err: 0 }; });
+      logs.forEach(l => {
+        const id = String(l.id).trim();
+        if (!id) return;
+        if (!map[id]) map[id] = { id, imie: String(l.imie).trim(), stanowisko: String(l.stanowisko || '').trim(), raw: l, logs: [], days: new Set(), minutes: 0, err: 0 };
+        map[id].logs.push(l);
+        if (l.data) map[id].days.add(String(l.data).slice(0, 10));
+      });
+      summary = Object.values(map).map(m => {
+        const byDay = {};
+        m.logs.forEach(l => { const day = String(l.data || '').slice(0, 10); if (!byDay[day]) byDay[day] = []; byDay[day].push(l); });
+        let totalMin = 0, totalErr = 0;
+        const dayRows = Object.keys(byDay).sort().map(day => {
+          const p = pairMinutes(byDay[day]);
+          const hasIn = p.sorted.some(x => x.typ === 'WEJSCIE');
+          const hasOut = p.sorted.some(x => x.typ === 'WYJSCIE');
+          const missingLogout = (hasIn && !hasOut) || p.err > 0;
+          totalMin += p.minutes;
+          totalErr += missingLogout ? 1 : 0;
+          return { day, minutes: p.minutes, err: missingLogout ? 1 : 0, logs: p.sorted };
+        });
+        const h = Math.floor(totalMin / 60), min = Math.round(totalMin % 60);
+        return { ...m, dayRows, minutes: totalMin, err: totalErr, dni: m.days.size, godzNum: Number((totalMin / 60).toFixed(2)), label: `${h}h ${min}min` };
+      }).sort((a, b) => a.imie.localeCompare(b.imie, 'pl'));
+    }
+
+    function setRangeMode(mode, btn) { rangeMode = mode; document.querySelectorAll('.sb-item').forEach(b => b.classList.remove('active')); btn.classList.add('active'); renderAll(); }
+    function setSection(sec, btn) { sectionFilter = sec; document.querySelectorAll('.status-btn').forEach(b => b.classList.remove('active')); btn.classList.add('active'); renderAll(); }
+    function setSubtab(tab) { subtab = tab; document.getElementById('sub-list').classList.toggle('active', tab === 'list'); document.getElementById('sub-ewid').classList.toggle('active', tab === 'ewid'); renderAll(); }
+
+    function getFiltered() {
+      const q = document.getElementById('q-emp').value.trim().toLowerCase();
+      const hideEmpty = document.getElementById('f-hide-empty').checked;
+      const onlyErr = document.getElementById('f-err').checked;
+      const onlyWarn = document.getElementById('f-warn').checked;
+      return summary.filter(r => {
+        if (q && !r.imie.toLowerCase().includes(q) && !r.stanowisko.toLowerCase().includes(q)) return false;
+        if (sectionFilter !== 'ALL' && !r.stanowisko.toLowerCase().includes(sectionFilter)) return false;
+        if (hideEmpty && r.dni === 0 && r.minutes === 0) return false;
+        if (onlyErr && r.err === 0) return false;
+        if (onlyWarn && r.minutes > 0 && r.minutes >= 160 * 60) return false;
+        return true;
+      });
+    }
+
+    function initials(n) { return n.split(/\s+/).filter(Boolean).slice(0,2).map(x=>x[0].toUpperCase()).join('') || '?'; }
+
+    function selectDay(empId, dayKey) {
+      selectedEmpId = empId;
+      selectedDayKey = dayKey;
+      toggleInspector(true);
+      renderAll();
+    }
+
+    function renderInspector() {
+      const box = document.getElementById('insp-content');
+      const dayKey = selectedDayKey || `${document.getElementById('month-picker').value}-01`;
+      const [y, m, d] = dayKey.split('-').map(Number);
+      const dowNames = ['nd','pn','wt','śr','czw','pt','sb'];
+      const dow = dowNames[new Date(y, (m || 1) - 1, d || 1).getDay()];
+      document.getElementById('insp-date').textContent = `${dow}, ${d || 1} ${monthsShort[(m || 1) - 1]}`;
+
+      const emp = summary.find(x => x.id === selectedEmpId) || summary[0];
+      if (!emp) { box.innerHTML = '<div style="color:var(--muted);">Brak pracownika.</div>'; return; }
+
+      const dayInfo = emp.dayRows.find(x => x.day === dayKey);
+      const dayShifts = (schedules[emp.id]?.[dayKey]) || [];
+      const currentType = dayTypes[`${emp.id}_${dayKey}`] || 'P';
+
+      let pillClass = 'status-pill', pillText = 'BRAK DANYCH';
+      if (dayInfo?.err) { pillClass += ' err'; pillText = 'BRAK WYJŚCIA'; }
+      else if (dayInfo && dayInfo.minutes > 0) { pillClass += ' ok'; pillText = `OBECNY · ${Math.floor(dayInfo.minutes/60)}h ${Math.round(dayInfo.minutes%60)}m`; }
+
+      const shiftsHtml = dayShifts.length
+        ? dayShifts.map((s, idx) => `<div class="shift-item"><strong>${s.from} – ${s.to}</strong> · ${s.note || 'Grafik'} <button class="btn btn-sm btn-danger" style="float:right;" onclick="removeShift('${emp.id}','${dayKey}',${idx})">✕</button></div>`).join('')
+        : '<div style="color:var(--muted);font-size:0.78rem;margin-bottom:8px;">Brak przypisanego grafiku na ten dzień.</div>';
+
+      const logsHtml = dayInfo?.logs?.length
+        ? dayInfo.logs.map(l => `<div class="shift-item">${l.typ} ${(String(l.timestamp).split(' ')[1]||'').slice(0,5)} <button class="btn btn-sm btn-danger" style="float:right;" onclick="deleteEntry(${l.row})">Usuń</button></div>`).join('')
+        : '';
+
+      box.innerHTML = `
+        <div class="insp-emp">
+          <div class="avatar">${initials(emp.imie)}</div>
+          <div>
+            <div class="emp-name">${emp.imie}</div>
+            <div class="badges"><span class="badge">Pracownik</span>${emp.stanowisko ? `<span class="badge">${emp.stanowisko}</span>` : ''}</div>
+          </div>
+        </div>
+        <div class="${pillClass}">${pillText}</div>
+
+        <label for="insp-day-type">Typ dnia</label>
+        <select id="insp-day-type" onchange="setDayType('${emp.id}','${dayKey}',this.value)">
+          <option value="P" ${currentType==='P'?'selected':''}>P — Pracujący</option>
+          <option value="W" ${currentType==='W'?'selected':''}>W — Wolne</option>
+          <option value="U" ${currentType==='U'?'selected':''}>U — Urlop</option>
+          <option value="L" ${currentType==='L'?'selected':''}>L — Chorobowe</option>
+        </select>
+
+        <div class="insp-section">
+          <div class="insp-title">
+            <span>Grafiki pracy</span>
+            <button class="btn btn-sm" onclick="openScheduleDrawer('${emp.id}','${dayKey}')">Pokaż historię</button>
+          </div>
+          ${shiftsHtml}
+          <button class="btn btn-sm" style="width:100%;" onclick="openScheduleDrawer('${emp.id}','${dayKey}')">+ Dodaj grafik pracy</button>
+        </div>
+
+        <div class="insp-section">
+          <div class="insp-title">
+            <span>RCP (1 wejście / 1 wyjście)</span>
+            <button class="btn btn-sm btn-primary" onclick="openDayRangeDrawer('${emp.id}','${dayKey}')">Edytuj</button>
+          </div>
+          ${logsHtml || '<div style="color:var(--muted);font-size:0.78rem;">Brak logów RCP.</div>'}
+        </div>
+      `;
+    }
+
+    function setDayType(empId, dayKey, val) { dayTypes[`${empId}_${dayKey}`] = val; }
+
+    function openScheduleDrawer(empId, dayKey) {
+      const emp = summary.find(x => x.id === empId);
+      if (!emp) return;
+      document.getElementById('drawer-title').textContent = `Grafik pracy — ${emp.imie}`;
+      document.getElementById('drawer-body').innerHTML = `
+        <div class="log-card">
+          <div style="font-weight:700;margin-bottom:8px;">Dzień: ${dayKey}</div>
+          <div class="row2">
+            <div><label>Od</label><input id="sch-from" type="time" value="12:00" /></div>
+            <div><label>Do</label><input id="sch-to" type="time" value="20:00" /></div>
+          </div>
+          <label>Opis / typ grafiku</label>
+          <input id="sch-note" value="Grafik normowany" />
+          <button class="btn btn-primary" style="width:100%;" onclick="saveShift('${emp.id}','${dayKey}')">+ Dodaj grafik pracy</button>
+        </div>`;
+      document.getElementById('drawer-bg').classList.remove('hidden');
+    }
+
+    function saveShift(empId, dayKey) {
+      const from = document.getElementById('sch-from').value;
+      const to = document.getElementById('sch-to').value;
+      const note = document.getElementById('sch-note').value.trim() || 'Grafik';
+      schedules[empId] = schedules[empId] || {};
+      schedules[empId][dayKey] = schedules[empId][dayKey] || [];
+      schedules[empId][dayKey].push({ from, to, note });
+      closeDrawer();
+      renderAll();
+    }
+
+    function removeShift(empId, dayKey, idx) {
+      schedules[empId]?.[dayKey]?.splice(idx, 1);
+      renderAll();
+    }
+
+    function renderCalendarHtml(emp, monthStr) {
+      const [y, m] = monthStr.split('-').map(Number);
+      const offset = (new Date(y, m - 1, 1).getDay() + 6) % 7;
+      const daysInMonth = new Date(y, m, 0).getDate();
+      const dayMap = Object.fromEntries(emp.dayRows.map(d => [d.day, d]));
+      const adminOk = isAdminAuthenticated();
+      const dows = ['Pn','Wt','Śr','Cz','Pt','Sb','Nd'].map(x => `<div class="cal-dow">${x}</div>`).join('');
+      const blanks = Array.from({ length: offset }, () => '<div></div>').join('');
+      const cells = Array.from({ length: daysInMonth }, (_, i) => {
+        const key = `${monthStr}-${String(i + 1).padStart(2, '0')}`;
+        const info = dayMap[key];
+        let cls = 'cal-day', val = '—';
+        if (info) {
+          const h = Math.floor(info.minutes / 60), min = Math.round(info.minutes % 60);
+          cls += info.err ? ' err' : ' ok';
+          val = info.err ? 'Brak wyj.' : `${h}h ${min}m`;
+        }
+        return `<div class="${cls}" onclick="event.stopPropagation();selectDay('${emp.id}','${key}')"><div class="cal-day-num"><span>${i + 1}</span>${adminOk ? '<span style="opacity:.55;">+</span>' : ''}</div><div class="cal-day-val">${val}</div></div>`;
+      }).join('');
+      const list = emp.dayRows.length
+        ? emp.dayRows.map(d => {
+            const h = Math.floor(d.minutes / 60), min = Math.round(d.minutes % 60);
+            const times = d.logs.map(l => `${l.typ} ${(String(l.timestamp).split(' ')[1]||'').slice(0,5)}`).join(' · ');
+            return `<div class="day-log"><div><strong>${d.day}</strong> <span style="color:var(--muted);margin-left:8px;">${times}</span> ${d.err ? '<span class="badge badge-err">Brak wyjścia</span>' : ''}</div><div style="display:flex;align-items:center;gap:8px;"><strong>${h}h ${min}min</strong>${adminOk ? `<button class="btn btn-sm" onclick="event.stopPropagation();openDayRangeDrawer('${emp.id}','${d.day}')">Od–Do</button>` : ''}</div></div>`;
+          }).join('')
+        : '<div style="color:var(--muted);">Brak wpisów w wybranym miesiącu.</div>';
+      return `<div class="cal-panel"><div class="cal-top"><strong>${emp.imie} — kalendarz pracy (${monthStr}) · Suma: ${emp.label}</strong>${adminOk ? `<button class="btn btn-sm" onclick="event.stopPropagation();openEmpDrawer('${emp.id}')">Edytuj wpisy</button>` : ''}</div><div class="cal-grid">${dows}${blanks}${cells}</div>${list}</div>`;
+    }
+
+    function renderCalendarMatrix(rows, monthStr) {
+      const [y, m] = monthStr.split('-').map(Number);
+      const daysInMonth = new Date(y, m, 0).getDate();
+      const dayHeaders = Array.from({ length: daysInMonth }, (_, i) => `<th>${i + 1}</th>`).join('');
+      const bodyRows = rows.map(r => {
+        const dayMap = Object.fromEntries(r.dayRows.map(d => [d.day, d]));
+        const cells = Array.from({ length: daysInMonth }, (_, i) => {
+          const key = `${monthStr}-${String(i + 1).padStart(2, '0')}`;
+          const info = dayMap[key];
+          const shifts = schedules[r.id]?.[key] || [];
+          let cls = 'cal-cell', txt = '—';
+          if (info) {
+            cls += info.err ? ' err' : ' ok';
+            txt = info.err ? '!' : `${Math.round(info.minutes / 60)}h`;
+          } else if (shifts.length) {
+            cls += ' shift';
+            txt = `${shifts[0].from}`;
+          }
+          return `<td class="${cls}" onclick="selectDay('${r.id}','${key}')">${txt}</td>`;
+        }).join('');
+        return `<tr class="${r.err ? 'err' : ''}"><td class="sticky-emp"><strong>${r.imie}</strong></td>${cells}</tr>`;
+      }).join('');
+      document.getElementById('calendar-matrix').innerHTML = `<table><thead><tr><th class="sticky-emp">Pracownik</th>${dayHeaders}</tr></thead><tbody>${bodyRows}</tbody></table>`;
+    }
+
+    function renderTeamGrid(rows) {
+      document.getElementById('team-grid').innerHTML = rows.map(r => `
+        <div class="team-card">
+          <div class="emp-box" style="margin-bottom:8px;">
+            <div class="avatar">${initials(r.imie)}</div>
+            <div><div class="emp-name">${r.imie}</div><div class="badges"><span class="badge">Pracownik</span>${r.stanowisko ? `<span class="badge">${r.stanowisko}</span>` : ''}</div></div>
+          </div>
+          <div style="font-size:0.8rem;color:var(--muted);margin-bottom:8px;">Obecność: <strong>${r.dni} dni</strong> · Suma: <strong>${r.label}</strong></div>
+          <div style="display:flex;gap:6px;">
+            <button class="btn btn-sm" onclick="selectDay('${r.id}','${selectedDayKey || document.getElementById('month-picker').value+'-01'}')">Panel dnia</button>
+            <button class="btn btn-sm" onclick="openEmpDrawer('${r.id}')">Wpisy</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderAll() {
+      const monthStr = document.getElementById('month-picker').value;
+      const rows = getFiltered();
+      const tbody = document.getElementById('tbody');
+      const adminOk = isAdminAuthenticated();
+      tbody.innerHTML = rows.map(r => {
+        const isSel = selectedEmpId === r.id;
+        const mainRow = `<tr class="emp-row ${r.err ? 'err' : ''} ${isSel ? 'selected' : ''}" onclick="selectedEmpId='${r.id}';toggleExpand('${r.id}');renderInspector();">
+          <td class="sticky-emp"><div class="emp-box"><div class="avatar">${initials(r.imie)}</div><div><div class="emp-name">${r.imie}</div><div class="badges"><span class="badge">Pracownik</span>${r.stanowisko ? `<span class="badge">${r.stanowisko}</span>` : ''}${r.err ? `<span class="badge badge-err">Brak wyjścia</span>` : ''}</div></div><span class="chevron">${expandedId === r.id ? '∧' : '∨'}</span></div></td>
+          <td class="presence-cell">${r.dni} dni</td>
+          <td>${subtab === 'list' ? (r.dni > 0 ? 'Obecny' : 'Brak') : `<strong>${r.label}</strong>`}</td>
+          <td>${r.err ? `<span class="err-icon">!</span>` : '—'}</td>
+          <td>${adminOk ? `<button class="btn btn-sm" onclick="event.stopPropagation();openEmpDrawer('${r.id}')">Korekta</button>` : '—'}</td>
+        </tr>`;
+        const detailRow = expandedId === r.id ? `<tr><td colspan="5" style="padding:0;">${renderCalendarHtml(r, monthStr)}</td></tr>` : '';
+        return mainRow + detailRow;
+      }).join('') || '<tr><td colspan="5" style="text-align:center;padding:24px;color:var(--muted);">Brak danych.</td></tr>';
+
+      renderCalendarMatrix(rows, monthStr);
+      renderTeamGrid(rows);
+      renderInspector();
+    }
+
+    function toggleExpand(id) { expandedId = expandedId === id ? null : id; renderAll(); }
+    function closeDrawer() { document.getElementById('drawer-bg').classList.add('hidden'); }
+
+    /* DODAWANIE PRACOWNIKA + TOKEN + QR */
+    function generateTokenValue() {
+      const name = (document.getElementById('emp-name')?.value || 'RCP').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6) || 'RCP';
+      const rand = Math.random().toString(36).slice(2, 8).toUpperCase();
+      return `KLONN-${name}-${rand}`;
+    }
+
+    function renderQrPreview(token) {
+      const host = document.getElementById('emp-qr-preview');
+      if (!host) return;
+      host.innerHTML = '';
+      if (typeof QRCode !== 'undefined') {
+        new QRCode(host, { text: token || 'KLONN-RCP', width: 148, height: 148 });
+      }
+    }
+
+    function refreshTokenAndQr() {
+      const inp = document.getElementById('emp-token');
+      if (!inp) return;
+      inp.value = generateTokenValue();
+      renderQrPreview(inp.value);
+    }
+
+    function downloadQrPng() {
+      const token = document.getElementById('emp-token')?.value || 'KLONN-QR';
+      const canvas = document.querySelector('#emp-qr-preview canvas');
+      const img = document.querySelector('#emp-qr-preview img');
+      const href = canvas ? canvas.toDataURL('image/png') : (img ? img.src : '');
+      if (!href) return;
+      const a = document.createElement('a');
+      a.href = href;
+      a.download = `${token}.png`;
+      a.click();
+    }
+
+    function openAddEmployeeDrawer() {
+      if (!isAdminAuthenticated()) return;
+      const today = new Date().toISOString().slice(0, 10);
+      const initialToken = generateTokenValue();
+      document.getElementById('drawer-title').textContent = 'Nowy pracownik — zatrudnienie';
+      document.getElementById('drawer-body').innerHTML = `
+        <div class="log-card">
+          <label for="emp-name">Imię i nazwisko *</label>
+          <input id="emp-name" placeholder="np. Jan Kowalski" oninput="renderQrPreview(document.getElementById('emp-token').value)" />
+          <div class="row2">
+            <div><label for="emp-role">Tag ze stanowiskiem *</label><select id="emp-role"><option value="kuchnia">kuchnia</option><option value="sala">sala</option><option value="zmywak">zmywak</option><option value="manager">manager</option></select></div>
+            <div><label for="emp-rate">Stawka godzinowa (zł/h)</label><input id="emp-rate" type="number" step="0.5" min="0" /></div>
+          </div>
+          <div class="row2">
+            <div><label for="emp-contract">Forma zatrudnienia</label><select id="emp-contract"><option value="Umowa zlecenie">Umowa zlecenie</option><option value="Umowa o pracę">Umowa o pracę</option><option value="Umowa o dzieło">Umowa o dzieło</option><option value="B2B">B2B</option></select></div>
+            <div><label for="emp-start">Od kiedy zatrudnienie</label><input id="emp-start" type="date" value="${today}" /></div>
+          </div>
+          <div class="row2">
+            <div><label for="emp-sanepid">Sanepid</label><input id="emp-sanepid" placeholder="np. ważny do 2028-05" /></div>
+            <div><label for="emp-medical">Badania lekarskie</label><input id="emp-medical" type="date" /></div>
+          </div>
+          <label for="emp-token">Token QR</label>
+          <div class="token-row"><input id="emp-token" value="${initialToken}" oninput="renderQrPreview(this.value)" /><button type="button" class="btn btn-sm" onclick="refreshTokenAndQr()">Nowy</button></div>
+          <div class="qr-box"><div id="emp-qr-preview"></div><button type="button" class="btn btn-sm" onclick="downloadQrPng()">Pobierz QR (PNG)</button></div>
+          <button class="btn btn-primary" style="width:100%;" onclick="saveNewEmployee()">Zapisz pracownika</button>
+          <div id="emp-msg" class="msg msg-err hidden"></div>
+        </div>`;
+      document.getElementById('drawer-bg').classList.remove('hidden');
+      renderQrPreview(initialToken);
+    }
+
+    async function saveNewEmployee() {
+      const imie = document.getElementById('emp-name').value.trim();
+      const stanowisko = document.getElementById('emp-role').value;
+      const stawka = document.getElementById('emp-rate').value.trim();
+      const forma_zatrudnienia = document.getElementById('emp-contract').value;
+      const data_umowy = document.getElementById('emp-start').value;
+      const sanepid = document.getElementById('emp-sanepid').value.trim();
+      const badania_lekarskie = document.getElementById('emp-medical').value;
+      const token = document.getElementById('emp-token').value.trim();
+      const msg = document.getElementById('emp-msg');
+      if (!imie || !token) { msg.textContent = 'Podaj imię i nazwisko oraz token QR.'; msg.classList.remove('hidden'); return; }
+      const id = 'EMP-' + Date.now().toString(36).toUpperCase();
+      try {
+        const r = await fetch(API_URL, { method: 'POST', body: JSON.stringify({ action: 'admin_add_employee', login: creds.login, haslo: creds.haslo, employee: { id, imie, stanowisko, token, stawka, forma_zatrudnienia, data_umowy, sanepid, badania_lekarskie } }) });
+        const d = await r.json();
+        if (!d.ok) { msg.textContent = d.error || 'Błąd zapisu.'; msg.classList.remove('hidden'); return; }
+        employees.push({ id, imie, stanowisko });
+        computeSummary();
+        renderAll();
+        closeDrawer();
+      } catch { msg.textContent = 'Błąd połączenia.'; msg.classList.remove('hidden'); }
+    }
+
+    function openDayRangeDrawer(empId, dayKey) {
+      if (!isAdminAuthenticated()) return;
+      const emp = summary.find(x => x.id === empId);
+      if (!emp) return;
+      const dayInfo = emp.dayRows.find(d => d.day === dayKey);
+      const existingCount = dayInfo ? dayInfo.logs.length : 0;
+      const firstIn = dayInfo?.logs.find(l => l.typ === 'WEJSCIE');
+      const firstOut = dayInfo?.logs.find(l => l.typ === 'WYJSCIE');
+      const defFrom = firstIn ? (String(firstIn.timestamp).split(' ')[1] || '12:00').slice(0, 5) : '12:00';
+      const defTo = firstOut ? (String(firstOut.timestamp).split(' ')[1] || '20:00').slice(0, 5) : '20:00';
+      document.getElementById('drawer-title').textContent = `${emp.imie} — ${dayKey}`;
+      document.getElementById('drawer-body').innerHTML = `
+        <div class="log-card">
+          <div style="font-size:0.8rem;color:var(--muted);margin-bottom:8px;">Jeden dzień = <strong>1 WEJŚCIE i 1 WYJŚCIE</strong>.${existingCount ? `<br><span style="color:var(--red);">Zapisanie zastąpi obecne wpisy (${existingCount}) z tego dnia.</span>` : ''}</div>
+          <div class="row2">
+            <div><label>Od (WEJŚCIE)</label><input id="dr-from" type="time" value="${defFrom}" /></div>
+            <div><label>Do (WYJŚCIE)</label><input id="dr-to" type="time" value="${defTo}" /></div>
+          </div>
+          <label>Uwagi</label><input id="dr-note" value="Korekta admina" />
+          <div style="display:flex;gap:8px;">
+            <button class="btn btn-primary" style="flex:1;" onclick="saveDayRange('${emp.id}','${dayKey}')">Zapisz zmianę</button>
+            ${existingCount ? `<button class="btn btn-danger" onclick="clearDayEntries('${emp.id}','${dayKey}')">Usuń dzień</button>` : ''}
+          </div>
+          <div id="dr-msg" class="msg msg-err hidden"></div>
+        </div>`;
+      document.getElementById('drawer-bg').classList.remove('hidden');
+    }
+
+    async function saveDayRange(empId, dayKey) {
+      const emp = summary.find(x => x.id === empId);
+      if (!emp) return;
+      const from = document.getElementById('dr-from').value;
+      const to = document.getElementById('dr-to').value;
+      const uwagi = document.getElementById('dr-note').value.trim() || 'Korekta admina';
+      if (!from || !to) return;
+      let endDay = dayKey;
+      if (to < from) { const dt = new Date(dayKey + 'T12:00:00'); dt.setDate(dt.getDate() + 1); endDay = dt.toISOString().slice(0, 10); }
+      try {
+        const dayLogs = emp.logs.filter(l => String(l.data || '').slice(0, 10) === dayKey && l.row).sort((a, b) => Number(b.row) - Number(a.row));
+        for (const l of dayLogs) await fetch(API_URL, { method: 'POST', body: JSON.stringify({ action: 'admin_delete', login: creds.login, haslo: creds.haslo, row: l.row }) });
+        await fetch(API_URL, { method: 'POST', body: JSON.stringify({ action: 'admin_add', login: creds.login, haslo: creds.haslo, id: emp.id, imie: emp.imie, stanowisko: emp.stanowisko, typ: 'WEJSCIE', data: dayKey, godzina: from, uwagi }) });
+        await fetch(API_URL, { method: 'POST', body: JSON.stringify({ action: 'admin_add', login: creds.login, haslo: creds.haslo, id: emp.id, imie: emp.imie, stanowisko: emp.stanowisko, typ: 'WYJSCIE', data: endDay, godzina: to, uwagi }) });
+        closeDrawer();
+        loadMonth();
+      } catch { const m = document.getElementById('dr-msg'); m.textContent = 'Błąd zapisu.'; m.classList.remove('hidden'); }
+    }
+
+    async function clearDayEntries(empId, dayKey) {
+      const emp = summary.find(x => x.id === empId);
+      if (!emp || !confirm(`Usunąć wszystkie wpisy pracownika ${emp.imie} z dnia ${dayKey}?`)) return;
+      const dayLogs = emp.logs.filter(l => String(l.data || '').slice(0, 10) === dayKey && l.row).sort((a, b) => Number(b.row) - Number(a.row));
+      for (const l of dayLogs) await fetch(API_URL, { method: 'POST', body: JSON.stringify({ action: 'admin_delete', login: creds.login, haslo: creds.haslo, row: l.row }) });
+      closeDrawer();
+      loadMonth();
+    }
+
+    function openAddDrawer() {
+      if (!isAdminAuthenticated()) return;
+      const today = new Date().toISOString().slice(0, 10);
+      const opts = employees.map(e => `<option value="${e.id}">${e.imie} (${e.stanowisko})</option>`).join('');
+      document.getElementById('drawer-title').textContent = 'Dodaj wpis ręczny';
+      document.getElementById('drawer-body').innerHTML = `
+        <div class="log-card">
+          <label>Pracownik</label><select id="add-emp">${opts}</select>
+          <div class="row2"><div><label>Data</label><input id="add-day" type="date" value="${today}" /></div><div><label>Godzina</label><input id="add-time" type="time" value="12:00" /></div></div>
+          <label>Typ</label><select id="add-typ"><option value="WEJSCIE">WEJSCIE</option><option value="WYJSCIE">WYJSCIE</option></select>
+          <label>Uwagi</label><input id="add-note" value="Korekta admina" />
+          <button class="btn btn-primary" style="width:100%;" onclick="saveAddEntry()">Zapisz wpis</button>
+        </div>`;
+      document.getElementById('drawer-bg').classList.remove('hidden');
+    }
+
+    async function saveAddEntry() {
+      const empId = document.getElementById('add-emp').value;
+      const emp = employees.find(e => String(e.id) === String(empId));
+      if (!emp) return;
+      await fetch(API_URL, { method: 'POST', body: JSON.stringify({ action: 'admin_add', login: creds.login, haslo: creds.haslo, id: emp.id, imie: emp.imie, stanowisko: emp.stanowisko, typ: document.getElementById('add-typ').value, data: document.getElementById('add-day').value, godzina: document.getElementById('add-time').value, uwagi: document.getElementById('add-note').value.trim() || 'Korekta admina' }) });
+      closeDrawer();
+      loadMonth();
+    }
+
+    function openEmpDrawer(empId) {
+      if (!isAdminAuthenticated()) return;
+      const emp = summary.find(x => x.id === empId);
+      if (!emp) return;
+      document.getElementById('drawer-title').textContent = `${emp.imie} — edycja wpisów`;
+      const items = emp.logs.map(l => {
+        const hhmm = (String(l.timestamp).split(' ')[1] || '12:00').slice(0, 5);
+        return `<div class="log-card">
+          <div style="font-weight:700;margin-bottom:6px;">Wiersz #${l.row || '?'} — ${l.data}</div>
+          <div class="row2"><div><label>Typ</label><select id="upd-t-${l.row}"><option value="WEJSCIE" ${l.typ==='WEJSCIE'?'selected':''}>WEJSCIE</option><option value="WYJSCIE" ${l.typ==='WYJSCIE'?'selected':''}>WYJSCIE</option></select></div><div><label>Godzina</label><input id="upd-h-${l.row}" type="time" value="${hhmm}" /></div></div>
+          <div style="display:flex;gap:8px;"><button class="btn btn-blue btn-sm" onclick="saveUpdate(${l.row},'${l.data}')">Aktualizuj</button><button class="btn btn-danger btn-sm" onclick="deleteEntry(${l.row})">Usuń</button></div>
+        </div>`;
+      }).join('') || '<div style="color:var(--muted);">Brak wpisów do edycji.</div>';
+      document.getElementById('drawer-body').innerHTML = items;
+      document.getElementById('drawer-bg').classList.remove('hidden');
+    }
+
+    async function saveUpdate(row, data) {
+      await fetch(API_URL, { method: 'POST', body: JSON.stringify({ action: 'admin_update', login: creds.login, haslo: creds.haslo, row, data, typ: document.getElementById(`upd-t-${row}`).value, godzina: document.getElementById(`upd-h-${row}`).value, uwagi: 'Edycja admina' }) });
+      closeDrawer();
+      loadMonth();
+    }
+
+    async function deleteEntry(row) {
+      if (!confirm(`Usunąć wpis #${row}?`)) return;
+      await fetch(API_URL, { method: 'POST', body: JSON.stringify({ action: 'admin_delete', login: creds.login, haslo: creds.haslo, row }) });
+      closeDrawer();
+      loadMonth();
+    }
+
+    function exportCSV() {
+      const rows = getFiltered();
+      const csv = ['Imię i nazwisko;Stanowisko;Dni;Godziny;Czas;Błędy'].concat(rows.map(r => `${r.imie};${r.stanowisko};${r.dni};${r.godzNum};${r.label};${r.err}`)).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `KLONN_raport_${document.getElementById('month-picker').value}.csv`;
+      a.click();
+    }
+  </script>
+</body>
+</html>
